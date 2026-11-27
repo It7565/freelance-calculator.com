@@ -3,52 +3,940 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Freelance Earning calculator</title>
+    <title>Freelance Earning Calculator</title>
+    <meta name="description" content="Estimate your freelance earnings and explore company sponsorship subscriptions for the Freelance Earning Calculator." />
+    <meta property="og:title" content="Freelance Earning Calculator" />
+    <meta property="og:description" content="Estimate your freelance earnings and explore company sponsorship subscriptions for the Freelance Earning Calculator." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script>
+        (function () {
+            const now = new Date();
+            const params = new URLSearchParams(window.location.search);
+            const validSeasons = [
+                "newyear", "valentine", "spring", "summer",
+                "halloween", "thanksgiving", "blackfriday", "christmas"
+            ];
+
+            let season = "default";
+            const override = params.get("season");
+
+            if (override && validSeasons.includes(override)) {
+                season = override;
+            } else if (params.get("christmas") === "1") {
+                season = "christmas";
+            } else {
+                const m = now.getMonth() + 1;
+                const d = now.getDate();
+
+                if (m === 12) season = "christmas";
+                else if (m === 1 && d <= 7) season = "newyear";
+                else if (m === 2 && d >= 10 && d <= 15) season = "valentine";
+                else if ((m === 3 && d >= 20) || (m === 4 && d <= 15)) season = "spring";
+                else if ((m === 6 && d >= 21) || m === 7 || m === 8) season = "summer";
+                else if (m === 10 && d >= 20) season = "halloween";
+                else if (m === 11) {
+                    const nov1Day = new Date(now.getFullYear(), 10, 1).getDay();
+                    const firstThursday = 1 + ((4 - nov1Day + 7) % 7);
+                    const thanksgivingDay = firstThursday + 21;
+
+                    if (d >= thanksgivingDay - 6 && d <= thanksgivingDay) {
+                        season = "thanksgiving";
+                    } else if (d > thanksgivingDay) {
+                        season = "blackfriday";
+                    }
+                }
+            }
+
+            window.__ACTIVE_SEASON__ = season;
+            if (season !== "default") {
+                document.documentElement.classList.add(`season-${season}`);
+                if (season === "christmas") {
+                    document.documentElement.classList.add("christmas");
+                }
+            }
+
+            const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            const supportsCrossDocVT =
+                typeof CSSViewTransitionRule !== "undefined" &&
+                "onpageswap" in window &&
+                window.location.protocol !== "file:";
+
+            window.__REDUCED_MOTION__ = reducedMotion;
+            window.__USE_FALLBACK_TRANSITION__ = !supportsCrossDocVT && !reducedMotion;
+            if (window.__USE_FALLBACK_TRANSITION__) {
+                document.documentElement.classList.add("vt-fallback-enter");
+            }
+
+            let alreadyVerified = false;
+            try {
+                if (params.get("verify") === "1") {
+                    sessionStorage.removeItem("freelance_calc_verified");
+                } else {
+                    alreadyVerified = sessionStorage.getItem("freelance_calc_verified") === "1";
+                }
+            } catch {
+                alreadyVerified = false;
+            }
+
+            window.__IS_VERIFIED__ = alreadyVerified;
+            if (alreadyVerified) {
+                document.documentElement.classList.add("is-verified");
+            }
+        })();
+    </script>
 
     <style>
+        @view-transition {
+            navigation: auto;
+        }
+
+        /* Default theme */
         :root {
             --ink: #172554;
             --muted: #64748b;
             --primary: #4f46e5;
             --primary-dark: #4338ca;
+            --accent: #4338ca;
+            --accent-mid: #4f46e5;
             --surface: #ffffff;
-            --background: #f5f7ff;
+            --background: #ebc2b9;
             --border: #dbe2f0;
             --success: #166534;
+            --body-glow: radial-gradient(circle at top left, #e0e7ff 0, transparent 34rem);
+            --hero-bg: linear-gradient(135deg, #4338ca, #7c3aed);
+            --hero-eyebrow: #ddd6fe;
+            --hero-sub: #ede9fe;
+            --hero-btn-hover: #f3f0ff;
+            --nav-hover-bg: #eef2ff;
+            --ad-bg: #f8fafc;
+        }
+
+        html.season-newyear {
+            --ink: #0f172a;
+            --muted: #475569;
+            --primary: #1d4ed8;
+            --primary-dark: #1e40af;
+            --accent: #0f172a;
+            --accent-mid: #1e3a8a;
+            --background: #f8fafc;
+            --border: #cbd5e1;
+            --body-glow: radial-gradient(circle at top left, #fef3c7 0, transparent 32rem),
+                         radial-gradient(circle at top right, #dbeafe 0, transparent 28rem);
+            --hero-bg: linear-gradient(135deg, #0f172a 0%, #1e3a8a 65%, #b45309 100%);
+            --hero-eyebrow: #fde68a;
+            --hero-sub: #e2e8f0;
+            --hero-btn-hover: #fffbeb;
+            --nav-hover-bg: #eff6ff;
+            --ad-bg: linear-gradient(135deg, #f8fafc, #eff6ff);
+        }
+
+        html.season-valentine {
+            --ink: #4c0519;
+            --muted: #7f1d1d;
+            --primary: #be123c;
+            --primary-dark: #9f1239;
+            --accent: #9f1239;
+            --accent-mid: #be123c;
+            --background: #fff1f2;
+            --border: #fecdd3;
+            --body-glow: radial-gradient(circle at top left, #ffe4e6 0, transparent 32rem),
+                         radial-gradient(circle at top right, #fce7f3 0, transparent 28rem);
+            --hero-bg: linear-gradient(135deg, #881337 0%, #be123c 55%, #db2777 100%);
+            --hero-eyebrow: #fbcfe8;
+            --hero-sub: #ffe4e6;
+            --hero-btn-hover: #fff1f2;
+            --nav-hover-bg: #ffe4e6;
+            --ad-bg: linear-gradient(135deg, #fff1f2, #fce7f3);
+        }
+
+        html.season-spring {
+            --ink: #064e3b;
+            --muted: #4b6358;
+            --primary: #047857;
+            --primary-dark: #065f46;
+            --accent: #065f46;
+            --accent-mid: #047857;
+            --background: #f2fbf7;
+            --border: #ccebd9;
+            --body-glow: radial-gradient(circle at top left, #d1fae5 0, transparent 32rem),
+                         radial-gradient(circle at top right, #fce7f3 0, transparent 28rem);
+            --hero-bg: linear-gradient(135deg, #065f46 0%, #059669 55%, #0d9488 100%);
+            --hero-eyebrow: #fde68a;
+            --hero-sub: #ecfdf5;
+            --hero-btn-hover: #ecfdf5;
+            --nav-hover-bg: #d1fae5;
+            --ad-bg: linear-gradient(135deg, #f8fafc, #ecfdf5);
+        }
+
+        html.season-summer {
+            --ink: #0c4a6e;
+            --muted: #475569;
+            --primary: #0369a1;
+            --primary-dark: #075985;
+            --accent: #075985;
+            --accent-mid: #0369a1;
+            --background: #f0f9ff;
+            --border: #bae6fd;
+            --body-glow: radial-gradient(circle at top left, #bae6fd 0, transparent 32rem),
+                         radial-gradient(circle at top right, #fef3c7 0, transparent 28rem);
+            --hero-bg: linear-gradient(135deg, #075985 0%, #0284c7 55%, #0d9488 100%);
+            --hero-eyebrow: #fef08a;
+            --hero-sub: #e0f2fe;
+            --hero-btn-hover: #f0f9ff;
+            --nav-hover-bg: #e0f2fe;
+            --ad-bg: linear-gradient(135deg, #f8fafc, #e0f2fe);
+        }
+
+        html.season-halloween {
+            --ink: #1e1b2e;
+            --muted: #57534e;
+            --primary: #c2410c;
+            --primary-dark: #9a3412;
+            --accent: #3b0764;
+            --accent-mid: #581c87;
+            --background: #faf7f5;
+            --border: #e7d8cc;
+            --body-glow: radial-gradient(circle at top left, #fed7aa 0, transparent 32rem),
+                         radial-gradient(circle at top right, #e9d5ff 0, transparent 28rem);
+            --hero-bg: linear-gradient(135deg, #1f1235 0%, #581c87 50%, #c2410c 100%);
+            --hero-eyebrow: #fdba74;
+            --hero-sub: #f3e8ff;
+            --hero-btn-hover: #fff7ed;
+            --nav-hover-bg: #ffedd5;
+            --ad-bg: linear-gradient(135deg, #fff7ed, #faf5ff);
+        }
+
+        html.season-thanksgiving {
+            --ink: #29180b;
+            --muted: #6b4c35;
+            --primary: #DE6012;
+            --primary-dark: #995200;
+            --accent: #78350f;
+            --accent-mid: #92400e;
+            --background: #FF934D;
+            --border: #ead7c3;
+            --body-glow: radial-gradient(circle at top left, #fef3c7 0, transparent 32rem),
+                         radial-gradient(circle at top right, #ffedd5 0, transparent 28rem);
+            --hero-bg: linear-gradient(135deg, #451a03 0%, #DE6012 55%, #b45309 100%);
+            --hero-eyebrow: #fde68a;
+            --hero-sub: #ffedd5;
+            --hero-btn-hover: #fffbeb;
+            --nav-hover-bg: #fef3c7;
+            --ad-bg: linear-gradient(135deg, #fffbeb, #fff7ed);
+        }
+
+        html.season-blackfriday {
+            --ink: #111827;
+            --muted: #4b5563;
+            --primary: #111827;
+            --primary-dark: #030712;
+            --accent: #111827;
+            --accent-mid: #1f2937;
+            --background: #f8fafc;
+            --border: #cbd5e1;
+            --body-glow: radial-gradient(circle at top left, #fef3c7 0, transparent 30rem),
+                         radial-gradient(circle at top right, #e2e8f0 0, transparent 28rem);
+            --hero-bg: linear-gradient(135deg, #030712 0%, #1f2937 65%, #92400e 100%);
+            --hero-eyebrow: #fbbf24;
+            --hero-sub: #e5e7eb;
+            --hero-btn-hover: #fffbeb;
+            --nav-hover-bg: #fef3c7;
+            --ad-bg: linear-gradient(135deg, #f8fafc, #fefce8);
+        }
+
+        html.season-christmas {
+            --ink: #1e293b;
+            --muted: #52637a;
+            --primary: #b91c1c;
+            --primary-dark: #991b1b;
+            --accent: #14532d;
+            --accent-mid: #166534;
+            --background: #f3f8f5;
+            --border: #d5e3da;
+            --body-glow: radial-gradient(circle at top left, #dcfce7 0, transparent 32rem),
+                         radial-gradient(circle at top right, #fee2e2 0, transparent 28rem);
+            --hero-bg: linear-gradient(135deg, #14532d 0%, #166534 45%, #991b1b 100%);
+            --hero-eyebrow: #fde68a;
+            --hero-sub: #f0fdf4;
+            --hero-btn-hover: #fef2f2;
+            --nav-hover-bg: #f0fdf4;
+            --ad-bg: linear-gradient(135deg, #f8fafc, #f0fdf4);
         }
 
         * {
             box-sizing: border-box;
         }
 
+        html {
+            scroll-behavior: smooth;
+        }
+
         body {
+            position: relative;
+            overflow-x: hidden;
             margin: 0;
-            padding: 48px 20px;
+            padding: 32px 20px 48px;
             color: var(--ink);
-            background:
-                radial-gradient(circle at top left, #e0e7ff 0, transparent 34rem),
-                var(--background);
+            background: var(--body-glow), var(--background);
             font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
                 sans-serif;
             line-height: 1.6;
         }
 
+        html:not(.is-verified) body {
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        .particles {
+            display: none;
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 10;
+            overflow: hidden;
+        }
+
+        .particles.active {
+            display: block;
+        }
+
+        .particle {
+            position: absolute;
+            top: -10%;
+            color: #ffffff;
+            text-shadow: 0 0 6px rgb(15 23 42 / 22%);
+            user-select: none;
+            animation: drift linear infinite;
+        }
+
+        @keyframes drift {
+            0% { transform: translateY(0) translateX(0) rotate(0deg); }
+            50% { transform: translateY(55vh) translateX(18px) rotate(180deg); }
+            100% { transform: translateY(115vh) translateX(-14px) rotate(360deg); }
+        }
+
         main {
+            position: relative;
+            z-index: 2;
             width: min(100%, 960px);
             margin: 0 auto;
+            transition: filter 420ms ease, transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        html:not(.is-verified) main {
+            filter: blur(8px) saturate(0.85);
+            transform: scale(0.992);
+            pointer-events: none;
+            user-select: none;
+        }
+
+        /* Human Verification Gate */
+        .verify-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgb(15 23 42 / 48%);
+            backdrop-filter: blur(6px);
+            opacity: 1;
+            transition: opacity 380ms cubic-bezier(0.16, 1, 0.3, 1),
+                        visibility 380ms ease;
+        }
+
+        html.is-verified .verify-overlay {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .verify-card {
+            position: relative;
+            width: min(100%, 440px);
+            padding: 28px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-top: 5px solid var(--primary);
+            border-radius: 20px;
+            box-shadow: 0 24px 54px rgb(15 23 42 / 28%);
+            transform: translateY(0) scale(1);
+            transition: transform 380ms cubic-bezier(0.16, 1, 0.3, 1),
+                        opacity 340ms ease;
+        }
+
+        html.is-verified .verify-card {
+            transform: translateY(10px) scale(0.96);
+            opacity: 0;
+        }
+
+        .verify-card.shake {
+            animation: verifyShake 380ms ease;
+        }
+
+        @keyframes verifyShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+
+        .verify-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .verify-shield {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: var(--nav-hover-bg);
+            color: var(--primary);
+            font-size: 1.35rem;
+            flex-shrink: 0;
+        }
+
+        .verify-title {
+            margin: 0;
+            color: var(--ink);
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .verify-subtitle {
+            margin: 0 0 18px;
+            color: var(--muted);
+            font-size: 0.94rem;
+        }
+
+        .verify-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 16px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+        }
+
+        .verify-check-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: var(--ink);
+            font: inherit;
+            font-weight: 650;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .verify-checkbox {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 26px;
+            border: 2px solid var(--border);
+            border-radius: 7px;
+            background: white;
+            color: white;
+            font-size: 0.95rem;
+            font-weight: 800;
+            flex-shrink: 0;
+            transition: background 200ms ease, border-color 200ms ease, transform 200ms ease;
+        }
+
+        .verify-check-btn:hover .verify-checkbox {
+            border-color: var(--primary);
+        }
+
+        .verify-check-btn.is-pending .verify-checkbox {
+            border-color: var(--primary);
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: verifySpin 700ms linear infinite;
+        }
+
+        @keyframes verifySpin {
+            to { transform: rotate(360deg); }
+        }
+
+        .verify-check-btn.is-passed .verify-checkbox {
+            background: var(--success);
+            border-color: var(--success);
+            transform: scale(1.06);
+        }
+
+        .verify-badge-label {
+            color: var(--muted);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .verify-challenge {
+            display: none;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px dashed var(--border);
+        }
+
+        .verify-challenge.active {
+            display: block;
+            animation: challengeFadeIn 280ms cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes challengeFadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .challenge-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .challenge-prompt {
+            margin: 0;
+            color: var(--ink);
+            font-size: 0.94rem;
+        }
+
+        .challenge-refresh {
+            padding: 4px 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: white;
+            color: var(--muted);
+            font: inherit;
+            font-size: 0.8rem;
+            font-weight: 650;
+            cursor: pointer;
+            transition: color 150ms ease, border-color 150ms ease;
+        }
+
+        .challenge-refresh:hover {
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .challenge-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .challenge-option {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 58px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: #f8fafc;
+            font-size: 1.55rem;
+            cursor: pointer;
+            transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+                        border-color 160ms ease,
+                        background 160ms ease,
+                        box-shadow 160ms ease;
+        }
+
+        .challenge-option:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary);
+            background: var(--nav-hover-bg);
+            box-shadow: 0 6px 14px rgb(15 23 42 / 8%);
+        }
+
+        .challenge-option:active {
+            transform: scale(0.95);
+        }
+
+        .verify-status {
+            margin: 12px 0 0;
+            min-height: 22px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--muted);
+        }
+
+        .verify-status.error { color: #b91c1c; }
+        .verify-status.success { color: var(--success); }
+
+        .hp-field {
+            position: absolute;
+            left: -9999px;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .verified-pill {
+            display: none;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: var(--success);
+            font-size: 0.76rem;
+            font-weight: 700;
+        }
+
+        html.is-verified .verified-pill {
+            display: inline-flex;
+        }
+
+        .site-nav {
+            position: relative;
+            z-index: 3;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+            padding: 12px 18px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 4px 14px rgb(23 37 84 / 5%);
+            view-transition-name: site-nav;
+        }
+
+        .page-content {
+            position: relative;
+            view-transition-name: page-content;
+            transform-origin: left center;
+            backface-visibility: hidden;
+            will-change: transform, opacity, filter;
+            transition: transform 230ms cubic-bezier(0.16, 1, 0.3, 1),
+                        filter 230ms ease;
+        }
+
+        .page-content::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 24px;
+            pointer-events: none;
+            opacity: 0;
+            background: linear-gradient(
+                90deg,
+                rgb(15 23 42 / 18%) 0%,
+                rgb(255 255 255 / 24%) 36%,
+                rgb(15 23 42 / 6%) 72%,
+                rgb(15 23 42 / 22%) 100%
+            );
+            transition: opacity 320ms cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .page-content.is-lifting {
+            transform: perspective(2400px) scale(1.006);
+            filter: drop-shadow(0 16px 28px rgb(15 23 42 / 15%));
+            pointer-events: none;
+        }
+
+        .page-content.is-lifting::after { opacity: 0.42; }
+
+        .page-content.is-leaving {
+            pointer-events: none;
+            animation: fallbackFlipForwardOut 440ms cubic-bezier(0.25, 0.85, 0.35, 1) forwards;
+        }
+
+        .page-content.is-leaving::after { opacity: 1; }
+
+        html.vt-fallback-enter .page-content {
+            transform-origin: right center;
+            animation: pageFlipBackIn 640ms cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        @keyframes fallbackFlipForwardOut {
+            0% { opacity: 1; transform: perspective(2400px) rotateY(0deg) skewY(0deg) scale(1.006); filter: brightness(1) drop-shadow(0 14px 26px rgb(15 23 42 / 14%)); }
+            35% { opacity: 0.94; transform: perspective(2400px) rotateY(-22deg) skewY(-1.3deg) scale(1.003); filter: brightness(0.95) drop-shadow(16px 16px 26px rgb(15 23 42 / 20%)); }
+            75% { opacity: 0.42; transform: perspective(2400px) rotateY(-48deg) skewY(-1.8deg) scale(0.986); filter: brightness(0.86); }
+            100% { opacity: 0; transform: perspective(2400px) rotateY(-64deg) skewY(-1.2deg) scale(0.974); filter: brightness(0.8); }
+        }
+
+        ::view-transition-group(root) { animation-duration: 680ms; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+        ::view-transition-group(site-nav) { z-index: 10; animation-duration: 600ms; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+        ::view-transition-group(page-content), ::view-transition-image-pair(page-content) { overflow: visible; perspective: 2400px; }
+        ::view-transition-old(page-content) { z-index: 2; backface-visibility: hidden; transform-origin: right center; animation: pageFlipBackOut 660ms cubic-bezier(0.25, 0.85, 0.35, 1) both; }
+        ::view-transition-new(page-content) { z-index: 1; backface-visibility: hidden; transform-origin: right center; animation: pageFlipBackIn 680ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+        @keyframes pageFlipBackOut {
+            0% { opacity: 1; transform: perspective(2400px) rotateY(0deg) skewY(0deg) scale(1.006); filter: brightness(1) drop-shadow(0 14px 26px rgb(15 23 42 / 14%)); }
+            25% { opacity: 0.98; transform: perspective(2400px) rotateY(18deg) skewY(1.1deg) scale(1.004); filter: brightness(0.97) drop-shadow(-14px 16px 26px rgb(15 23 42 / 20%)); }
+            55% { opacity: 0.78; transform: perspective(2400px) rotateY(46deg) skewY(1.8deg) scale(0.994); filter: brightness(0.90) drop-shadow(-16px 16px 24px rgb(15 23 42 / 18%)); }
+            82% { opacity: 0.28; transform: perspective(2400px) rotateY(72deg) skewY(1.4deg) scale(0.98); filter: brightness(0.82); }
+            100% { opacity: 0; transform: perspective(2400px) rotateY(86deg) skewY(0.8deg) scale(0.972); filter: brightness(0.76); }
+        }
+
+        @keyframes pageFlipBackIn {
+            0% { opacity: 0; transform: perspective(2400px) translateX(-20px) rotateY(-9deg) skewY(-0.6deg) scale(0.984); filter: brightness(0.9); }
+            50% { opacity: 0.88; transform: perspective(2400px) translateX(-6px) rotateY(-3deg) skewY(-0.2deg) scale(0.995); filter: brightness(0.96); }
+            100% { opacity: 1; transform: perspective(2400px) translateX(0) rotateY(0deg) skewY(0deg) scale(1); filter: brightness(1); }
+        }
+
+        .brand {
+            color: var(--accent);
+            font-weight: 800;
+            text-decoration: none;
+            letter-spacing: -0.02em;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-link {
+            padding: 8px 14px;
+            border-radius: 10px;
+            color: var(--ink);
+            font-size: 0.92rem;
+            font-weight: 650;
+            text-decoration: none;
+            transition: background 180ms ease, color 180ms ease;
+        }
+
+        .nav-link:hover {
+            background: var(--nav-hover-bg);
+            color: var(--accent);
+        }
+
+        .nav-link.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        /* Google Account Controls */
+        .account-controls {
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .google-signin-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #ffffff;
+            color: #1f2937;
+            font: inherit;
+            font-size: 0.86rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgb(15 23 42 / 6%);
+            transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+        }
+
+        .google-signin-btn:hover {
+            border-color: var(--primary);
+            background: var(--nav-hover-bg);
+            transform: translateY(-1px);
+        }
+
+        .account-user-chip {
+            display: inline-flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 8px 4px 6px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: #f8fafc;
+        }
+
+        .account-avatar {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .account-name {
+            max-width: 140px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .sync-badge {
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            background: #f0fdf4;
+            color: var(--success);
+            border: 1px solid #bbf7d0;
+        }
+
+        .sync-badge.sync-syncing {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border-color: #bfdbfe;
+        }
+
+        .sync-badge.sync-error {
+            background: #fef2f2;
+            color: #b91c1c;
+            border-color: #fecaca;
+        }
+
+        .account-signout-btn {
+            padding: 3px 9px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: white;
+            color: var(--muted);
+            font: inherit;
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .account-signout-btn:hover {
+            color: #b91c1c;
+            border-color: #fecaca;
+        }
+
+        .account-toast {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            z-index: 60;
+            max-width: min(92vw, 380px);
+            padding: 12px 16px;
+            border: 1px solid #bbf7d0;
+            border-radius: 12px;
+            background: #f0fdf4;
+            color: #166534;
+            font-size: 0.9rem;
+            font-weight: 650;
+            box-shadow: 0 14px 32px rgb(15 23 42 / 18%);
+            opacity: 0;
+            transform: translateY(10px);
+            pointer-events: none;
+            transition: opacity 240ms ease, transform 240ms ease;
+        }
+
+        .account-toast.is-error {
+            border-color: #fecaca;
+            background: #fef2f2;
+            color: #991b1b;
+        }
+
+        .account-toast.visible {
+            opacity: 1;
+            transform: translateY(0);
         }
 
         .hero {
+            position: relative;
+            overflow: hidden;
             padding: 56px 48px;
             color: white;
-            background: linear-gradient(135deg, #4338ca, #7c3aed);
+            background: var(--hero-bg);
             border-radius: 24px;
-            box-shadow: 0 18px 40px rgb(67 56 202 / 20%);
+            box-shadow: 0 18px 40px rgb(23 37 84 / 20%);
+        }
+
+        html.season-christmas .hero {
+            padding: 64px 48px 54px;
+            border: 2px solid rgb(253 230 138 / 35%);
+        }
+
+        .lights {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            justify-content: space-around;
+            padding: 0 12px;
+            list-style: none;
+            margin: 0;
+            pointer-events: none;
+        }
+
+        html.season-christmas .lights { display: flex; }
+
+        .lights::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 8px;
+            border-bottom: 2px solid rgb(15 23 42 / 45%);
+            border-radius: 50%;
+        }
+
+        .lights li {
+            position: relative;
+            width: 12px;
+            height: 18px;
+            margin-top: 6px;
+            border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
+            animation: twinkle 1.8s infinite alternate ease-in-out;
+        }
+
+        .lights li::before {
+            content: "";
+            position: absolute;
+            top: -4px;
+            left: 3px;
+            width: 6px;
+            height: 5px;
+            background: #1e293b;
+            border-radius: 2px;
+        }
+
+        .lights li:nth-child(4n + 1) { background: #ef4444; box-shadow: 0 0 12px #ef4444; animation-delay: 0s; }
+        .lights li:nth-child(4n + 2) { background: #facc15; box-shadow: 0 0 12px #facc15; animation-delay: 0.45s; }
+        .lights li:nth-child(4n + 3) { background: #4ade80; box-shadow: 0 0 12px #4ade80; animation-delay: 0.9s; }
+        .lights li:nth-child(4n + 4) { background: #60a5fa; box-shadow: 0 0 12px #60a5fa; animation-delay: 1.35s; }
+
+        @keyframes twinkle {
+            0% { opacity: 0.55; filter: brightness(0.85); }
+            100% { opacity: 1; filter: brightness(1.2); }
         }
 
         .eyebrow {
             margin: 0 0 12px;
-            color: #ddd6fe;
+            color: var(--hero-eyebrow);
             font-size: 0.85rem;
             font-weight: 700;
             letter-spacing: 0.12em;
@@ -56,16 +944,16 @@
         }
 
         h1 {
-            max-width: 650px;
+            max-width: 680px;
             margin: 0;
-            font-size: clamp(2.2rem, 6vw, 3.8rem);
+            font-size: clamp(2.1rem, 5.5vw, 3.6rem);
             line-height: 1.1;
             letter-spacing: -0.04em;
         }
 
         .hero p:not(.eyebrow) {
             margin: 18px 0 26px;
-            color: #ede9fe;
+            color: var(--hero-sub);
             font-size: 1.1rem;
         }
 
@@ -80,24 +968,25 @@
             font-weight: 700;
             text-decoration: none;
             cursor: pointer;
-            transition: background 160ms ease, transform 160ms ease,
-                box-shadow 160ms ease;
+            transition: background 200ms ease,
+                        transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+                        box-shadow 220ms ease;
         }
 
         .hero .button {
             background: white;
             color: var(--primary-dark);
+            box-shadow: 0 4px 14px rgb(0 0 0 / 15%);
         }
 
         .button:hover {
             background: var(--primary-dark);
-            box-shadow: 0 6px 16px rgb(23 37 84 / 16%);
+            box-shadow: 0 6px 16px rgb(23 37 84 / 18%);
             transform: translateY(-1px);
         }
 
-        .hero .button:hover {
-            background: #f3f0ff;
-        }
+        .button:active { transform: translateY(0) scale(0.985); }
+        .hero .button:hover { background: var(--hero-btn-hover); }
 
         .cards {
             display: grid;
@@ -107,18 +996,36 @@
         }
 
         .card {
+            position: relative;
             padding: 30px;
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: 18px;
             box-shadow: 0 8px 24px rgb(23 37 84 / 5%);
+            will-change: transform, box-shadow;
+            transition: transform 640ms cubic-bezier(0.16, 1, 0.3, 1),
+                        box-shadow 700ms cubic-bezier(0.16, 1, 0.3, 1),
+                        border-color 620ms ease;
         }
+
+        .card.is-highlighted {
+            transform: translateY(-4px) scale(1.008);
+            border-color: var(--primary);
+            box-shadow: 0 20px 42px rgb(15 23 42 / 14%),
+                        0 0 0 3px color-mix(in srgb, var(--primary) 26%, transparent);
+        }
+
+        html[class*="season-"] .card { border-top: 5px solid var(--accent-mid); }
+        html[class*="season-"] .card.calculator { border-top-color: var(--primary); }
 
         h2 {
             margin: 0 0 8px;
+            color: var(--ink);
             font-size: 1.4rem;
             letter-spacing: -0.02em;
         }
+
+        html[class*="season-"] h2 { color: var(--accent); }
 
         .card-intro {
             margin: 0 0 22px;
@@ -142,11 +1049,12 @@
             background: white;
             color: var(--ink);
             font: inherit;
+            transition: border-color 180ms ease, box-shadow 180ms ease;
         }
 
         input:focus,
         select:focus {
-            border-color: var(--primary);
+            border-color: var(--accent-mid);
             outline: 3px solid rgb(79 70 229 / 15%);
         }
 
@@ -162,6 +1070,7 @@
             border-radius: 10px;
             background: #f1f5f9;
             color: var(--muted);
+            transition: background 260ms ease, color 260ms ease, border-color 260ms ease;
         }
 
         .result.success {
@@ -170,110 +1079,1168 @@
             font-weight: 700;
         }
 
+        .result.quote-note { display: none; }
+        .result.quote-note.visible { display: block; }
+
+        html[class*="season-"] .result {
+            border: 1px dashed var(--border);
+            background: #f8fafc;
+        }
+
+        html[class*="season-"] .result.success {
+            border: 1px solid #bbf7d0;
+        }
+
+        /* Saved Progress Card */
+        .progress-card {
+            margin-top: 24px;
+        }
+
+        .progress-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .progress-header .card-intro {
+            margin-bottom: 0;
+        }
+
+        .progress-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .progress-totals {
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: var(--nav-hover-bg);
+            color: var(--accent);
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .btn-ghost {
+            padding: 7px 12px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: white;
+            color: var(--muted);
+            font: inherit;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: border-color 150ms ease, color 150ms ease;
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .progress-list {
+            display: grid;
+            gap: 10px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .progress-item {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: #f8fafc;
+        }
+
+        .progress-item-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .progress-item-title {
+            font-weight: 700;
+            color: var(--ink);
+            font-size: 0.95rem;
+        }
+
+        .progress-item-meta {
+            color: var(--muted);
+            font-size: 0.82rem;
+        }
+
+        .progress-item-btns {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .progress-empty {
+            margin: 0;
+            padding: 16px;
+            border: 1px dashed var(--border);
+            border-radius: 12px;
+            background: #f8fafc;
+            color: var(--muted);
+            font-size: 0.92rem;
+            text-align: center;
+        }
+
+        .ad-banner {
+            margin-top: 24px;
+            padding: 16px 20px;
+            background: var(--surface);
+            border: 1px dashed var(--border);
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 4px 14px rgb(23 37 84 / 4%);
+        }
+
+        .ad-tag {
+            display: inline-block;
+            margin-bottom: 8px;
+            padding: 2px 10px;
+            border-radius: 999px;
+            background: #f1f5f9;
+            color: #475569;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        html.season-blackfriday .ad-tag {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .ad-placeholder-box {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            min-height: 76px;
+            padding: 14px;
+            border-radius: 12px;
+            background: var(--ad-bg);
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+
+        .ad-placeholder-box a {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .site-footer {
+            margin-top: 24px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .site-footer a {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
         @media (max-width: 640px) {
-            body {
-                padding: 24px 16px;
-            }
-
-            .hero {
-                padding: 38px 26px;
-                border-radius: 18px;
-            }
-
-            .cards {
-                grid-template-columns: 1fr;
-                gap: 16px;
-                margin-top: 16px;
-            }
-
-            .card {
-                padding: 24px;
-            }
+            body { padding: 20px 16px 32px; }
+            .hero, html.season-christmas .hero { padding: 46px 26px 38px; border-radius: 18px; }
+            .cards { grid-template-columns: 1fr; gap: 16px; margin-top: 16px; }
+            .card { padding: 24px; }
+            .verify-card { padding: 22px; }
         }
 
         @media (prefers-reduced-motion: reduce) {
-            *,
-            *::before,
-            *::after {
+            @view-transition { navigation: none; }
+            .particles { display: none !important; }
+            ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+            *, *::before, *::after {
                 scroll-behavior: auto !important;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
                 transition-duration: 0.01ms !important;
             }
         }
     </style>
 </head>
 <body>
-    <main>
-        <section class="hero" aria-labelledby="welcome-heading">
-            <p class="eyebrow">Freelance calculator</p>
-            <h1 id="welcome-heading">Find a great freelance calculator to work how much the client pays you! </h1>
-            <p>Try estimating your earnings though the form below. </p>
-            <a class="button" href="#quote">Let's get to calculating</a>
-        </section>
+    <div class="particles" id="particles" aria-hidden="true"></div>
 
-        <div class="cards">
-            <section class="card" id="quote" aria-labelledby="quote-heading">
-                <h2 id="quote-heading">Try calculate your earnings! </h2>
-                <p class="card-intro">Tell me what I'm missing or bugs at kigenethan706@gmail.com</p>
+    <!-- Human Verification Gate -->
+    <div class="verify-overlay" id="verify-overlay" role="dialog" aria-modal="true" aria-labelledby="verify-heading">
+        <div class="verify-card" id="verify-card">
+            <div class="verify-header">
+                <span class="verify-shield" aria-hidden="true">🛡️</span>
+                <h2 class="verify-title" id="verify-heading">Verify you are human</h2>
+            </div>
+            <p class="verify-subtitle">
+                Complete this quick check to confirm you are not a bot and unlock the Freelance Earning Calculator.
+            </p>
 
-                <form onsubmit="submitQuote(event)">
-                    <label for="name">Your name</label>
-                    <input type="text" id="name" name="name"
-                           placeholder="e.g. Alex Morgan" required>
+            <input type="text" id="verify-hp" class="hp-field" name="website_url"
+                   tabindex="-1" autocomplete="off" aria-hidden="true">
 
-                    <label for="service" style="margin-top: 16px;">Service</label>
-                    <select id="service" name="service">
-                        <option>Website Design</option>
-                        <option>Writing</option>
-                        <option>Graphic Design</option>
-                        <option>AI training</option>
-                        <option>Website Development</option>
-                        <option>Coding</option>
-                    </select>
+            <div class="verify-box">
+                <button type="button" class="verify-check-btn" id="verify-check-btn">
+                    <span class="verify-checkbox" id="verify-checkbox" aria-hidden="true"></span>
+                    <span id="verify-check-label">I am not a bot</span>
+                </button>
+                <span class="verify-badge-label">Human Check</span>
+            </div>
 
-                    <button class="button" type="submit">Request Quote(which does nothing)</button>
-                </form>
+            <div class="verify-challenge" id="verify-challenge">
+                <div class="challenge-top">
+                    <p class="challenge-prompt" id="challenge-prompt">Tap the matching icon:</p>
+                    <button type="button" class="challenge-refresh" id="challenge-refresh">↻ New</button>
+                </div>
+                <div class="challenge-grid" id="challenge-grid"></div>
+            </div>
+
+            <p class="verify-status" id="verify-status" aria-live="polite"></p>
+        </div>
+    </div>
+
+    <main id="main-app">
+        <nav class="site-nav" aria-label="Main navigation">
+            <a class="brand" id="nav-brand" href="index.html">Freelance Calculator</a>
+            <div class="nav-links">
+                <span class="verified-pill" aria-label="Verified human">✓ Human Verified</span>
+                <a class="nav-link active" href="index.html" aria-current="page">Calculator</a>
+                <a class="nav-link" id="nav-sponsors" href="sponsors.html">For Companies (Sponsor Us)</a>
+                <div class="account-controls" id="account-controls"></div>
+            </div>
+        </nav>
+
+        <div class="page-content">
+            <section class="hero" aria-labelledby="welcome-heading">
+                <ul class="lights" aria-hidden="true">
+                    <li></li><li></li><li></li><li></li>
+                    <li></li><li></li><li></li><li></li>
+                    <li></li><li></li><li></li><li></li>
+                    <li></li><li></li><li></li><li></li>
+                </ul>
+
+                <p class="eyebrow" id="hero-eyebrow">Freelance calculator</p>
+                <h1 id="welcome-heading">Find a great freelance calculator to work out how much the client pays you!</h1>
+                <p id="hero-subtitle">Try estimating your earnings through the form below.</p>
+                <a class="button" id="hero-cta" href="#quote">Let's get to calculating (if you're lazy to scroll to the form)</a>
             </section>
 
-            <section class="card calculator" aria-labelledby="earnings-heading">
-                <h2 id="earnings-heading">Estimated Earnings</h2>
-                <p class="card-intro">Estimate your earnings at $10 per hour.</p>
+            <div class="cards" id="calculating-area">
+                <section class="card" id="quote" aria-labelledby="quote-heading">
+                    <h2 id="quote-heading">Try calculate your earnings!</h2>
+                    <p class="card-intro">Tell me what I'm missing or any bugs at kigenethan706@gmail.com</p>
 
-                <label for="hours">Hours worked</label>
-                <input type="number" id="hours" placeholder="e.g. 20"
-                       min="0" step="0.5" inputmode="decimal">
+                    <form onsubmit="submitQuote(event)">
+                        <label for="name">Your name</label>
+                        <input type="text" id="name" name="name"
+                               placeholder="e.g. Alex Morgan" required>
 
-                <button class="button" type="button" onclick="calculate()">
-                    Calculate
-                </button>
+                        <label for="service" style="margin-top: 16px;">Service</label>
+                        <select id="service" name="service">
+                            <option>Website Design</option>
+                            <option>Writing</option>
+                            <option>Graphic Design</option>
+                            <option>AI training</option>
+                            <option>Website Development</option>
+                            <option>Coding</option>
+                        </select>
 
-                <p class="result" id="result" aria-live="polite">
-                    Your estimate will appear here.
+                        <button class="button" id="quote-submit" type="submit">Request Quote (which does nothing)</button>
+                        <p class="result quote-note" id="quote-result" aria-live="polite"></p>
+                    </form>
+                </section>
+
+                <section class="card calculator" aria-labelledby="earnings-heading">
+                    <h2 id="earnings-heading">Estimated Earnings</h2>
+                    <p class="card-intro" id="earnings-intro">Estimate your earnings at $10 per hour.</p>
+
+                    <label for="hours">Hours worked</label>
+                    <input type="number" id="hours" placeholder="e.g. 20"
+                           min="0" step="0.5" inputmode="decimal">
+
+                    <button class="button" id="calc-btn" type="button" onclick="calculate()">
+                        Calculate
+                    </button>
+
+                    <p class="result" id="result" aria-live="polite">
+                        Your estimate will appear here.
+                    </p>
+                </section>
+            </div>
+
+            <section class="card progress-card" id="saved-progress" aria-labelledby="progress-heading">
+                <div class="progress-header">
+                    <div>
+                        <h2 id="progress-heading">Saved Progress</h2>
+                        <p class="card-intro" id="progress-subtitle">
+                            Your entries save automatically here. Sign in with Google above to sync across devices.
+                        </p>
+                    </div>
+                    <div class="progress-actions">
+                        <span class="progress-totals" id="progress-totals">0 hrs · $0.00</span>
+                        <button type="button" class="btn-ghost" id="clear-progress-btn" onclick="clearSavedProgress()">
+                            Clear History
+                        </button>
+                    </div>
+                </div>
+                <ul class="progress-list" id="progress-list"></ul>
+                <p class="progress-empty" id="progress-empty">
+                    No saved calculations yet. Enter your hours and click Calculate to save your progress.
                 </p>
             </section>
+
+            <aside class="ad-banner" aria-label="Advertisement">
+                <span class="ad-tag" id="ad-tag">Advertisement</span>
+                <div class="ad-placeholder-box">
+                    <span id="ad-copy"><strong>Sponsored Placement</strong> — Companies can promote freelance tools or services here.</span>
+                    <a id="ad-cta" href="sponsors.html">Advertise with us →</a>
+                </div>
+            </aside>
+
+            <footer class="site-footer">
+                Disclaimer: Don't use this calculator as your only source of information make sure to do more research on your earnings
+                <div>Copyright 2026 all rights reserved Do not distribute the code</div>
+                <span id="footer-sponsor-text">Are you a company looking to advertise or sponsor this site?</span>
+                <a id="footer-sponsor-link" href="sponsors.html">Visit our Company Sponsorships page →</a>
+            </footer>
         </div>
     </main>
 
+    <script src="firebase-config.js"></script>
+    <script src="account-sync.js"></script>
+
     <script>
+        const SEASONS = {
+            default: {
+                title: "Freelance Earning Calculator",
+                brand: "Freelance Calculator",
+                sponsorsLink: "For Companies (Sponsor Us)",
+                eyebrow: "Freelance calculator",
+                heroSubtitle: "Try estimating your earnings through the form below.",
+                heroCta: "Let's get to calculating (if you're lazy to scroll to the form)",
+                quoteHeading: "Try calculate your earnings!",
+                quoteSubmit: "Request Quote (which does nothing)",
+                earningsHeading: "Estimated Earnings",
+                earningsIntro: "Estimate your earnings at $10 per hour.",
+                calcBtn: "Calculate",
+                resultEmpty: "Your estimate will appear here.",
+                resultInvalid: "Please enter a valid number of hours.",
+                resultPrefix: "Estimated earnings:",
+                resultSuffix: "",
+                quoteAlert: "I'm sorry this does nothing at all lol",
+                particles: []
+            },
+            newyear: {
+                title: "Freelance Earning Calculator — New Year Edition",
+                brand: "🎆 Freelance Calculator",
+                sponsorsLink: "🤝 For Companies (Sponsor Us)",
+                eyebrow: "🎆 New Year Freelance Calculator ✨",
+                heroSubtitle: "Happy New Year! Try estimating your earnings through the form below. 🥂",
+                heroCta: "✨ Let's get to calculating (if you're lazy to scroll to the form)",
+                quoteHeading: "🥂 Try calculate your earnings!",
+                quoteSubmit: "🎆 Request Quote (which does nothing)",
+                earningsHeading: "✨ Estimated Earnings",
+                earningsIntro: "Estimate your New Year earnings at $10 per hour.",
+                calcBtn: "Calculate ✨",
+                resultEmpty: "✨ Your estimate will appear here.",
+                resultInvalid: "✨ Please enter a valid number of hours.",
+                resultPrefix: "🎆 Estimated earnings:",
+                resultSuffix: " — Happy New Year!",
+                quoteAlert: "🥂 Happy New Year! I'm sorry this does nothing at all lol",
+                particles: ["✨", "🎆", "🥂"]
+            },
+            valentine: {
+                title: "Freelance Earning Calculator — Valentine's Edition",
+                brand: "💖 Freelance Calculator",
+                sponsorsLink: "🤝 For Companies (Sponsor Us)",
+                eyebrow: "💘 Valentine's Freelance Calculator 💖",
+                heroSubtitle: "Happy Valentine's! Try estimating your earnings through the form below. 💝",
+                heroCta: "💖 Let's get to calculating (if you're lazy to scroll to the form)",
+                quoteHeading: "💝 Try calculate your earnings!",
+                quoteSubmit: "💘 Request Quote (which does nothing)",
+                earningsHeading: "💖 Estimated Earnings",
+                earningsIntro: "Estimate your earnings at $10 per hour.",
+                calcBtn: "Calculate 💖",
+                resultEmpty: "💖 Your estimate will appear here.",
+                resultInvalid: "💖 Please enter a valid number of hours.",
+                resultPrefix: "💖 Estimated earnings:",
+                resultSuffix: "",
+                quoteAlert: "💘 I'm sorry this does nothing at all lol",
+                particles: ["💖", "❤️", "✨"]
+            },
+            spring: {
+                title: "Freelance Earning Calculator — Spring Edition",
+                brand: "🌸 Freelance Calculator",
+                sponsorsLink: "🤝 For Companies (Sponsor Us)",
+                eyebrow: "🌸 Spring Freelance Calculator 🌷",
+                heroSubtitle: "Happy Spring! Try estimating your earnings through the form below. 🌱",
+                heroCta: "🌸 Let's get to calculating (if you're lazy to scroll to the form)",
+                quoteHeading: "🌷 Try calculate your earnings!",
+                quoteSubmit: "🌸 Request Quote (which does nothing)",
+                earningsHeading: "🌱 Estimated Earnings",
+                earningsIntro: "Estimate your Spring earnings at $10 per hour.",
+                calcBtn: "Calculate 🌸",
+                resultEmpty: "🌸 Your estimate will appear here.",
+                resultInvalid: "🌸 Please enter a valid number of hours.",
+                resultPrefix: "🌸 Estimated earnings:",
+                resultSuffix: "",
+                quoteAlert: "🌸 I'm sorry this does nothing at all lol",
+                particles: ["🌸", "🌷", "✨"]
+            },
+            summer: {
+                title: "Freelance Earning Calculator — Summer Edition",
+                brand: "☀️ Freelance Calculator",
+                sponsorsLink: "🤝 For Companies (Sponsor Us)",
+                eyebrow: "☀️ Summer Freelance Calculator 🌊",
+                heroSubtitle: "Happy Summer! Try estimating your earnings through the form below. 🌴",
+                heroCta: "☀️ Let's get to calculating (if you're lazy to scroll to the form)",
+                quoteHeading: "🌴 Try calculate your earnings!",
+                quoteSubmit: "☀️ Request Quote (which does nothing)",
+                earningsHeading: "🌊 Estimated Earnings",
+                earningsIntro: "Estimate your Summer earnings at $10 per hour.",
+                calcBtn: "Calculate ☀️",
+                resultEmpty: "☀️ Your estimate will appear here.",
+                resultInvalid: "☀️ Please enter a valid number of hours.",
+                resultPrefix: "☀️ Estimated earnings:",
+                resultSuffix: "",
+                quoteAlert: "🌴 I'm sorry this does nothing at all lol",
+                particles: ["☀️", "✨", "🌊"]
+            },
+            halloween: {
+                title: "Freelance Earning Calculator — Halloween Edition",
+                brand: "🎃 Freelance Calculator",
+                sponsorsLink: "🤝 For Companies (Sponsor Us)",
+                eyebrow: "🎃 Spooky Freelance Calculator 🦇",
+                heroSubtitle: "Happy Halloween! Try estimating your spooky earnings through the form below. 🕸️",
+                heroCta: "🎃 Let's get to calculating (if you're lazy to scroll to the form)",
+                quoteHeading: "🦇 Try calculate your earnings!",
+                quoteSubmit: "🎃 Request Quote (which does nothing)",
+                earningsHeading: "🕸️ Estimated Earnings",
+                earningsIntro: "Estimate your Halloween earnings at $10 per hour.",
+                calcBtn: "Calculate 🎃",
+                resultEmpty: "🎃 Your estimate will appear here.",
+                resultInvalid: "🎃 Please enter a valid number of hours.",
+                resultPrefix: "🎃 Estimated earnings:",
+                resultSuffix: " — Boo!",
+                quoteAlert: "👻 Boo! I'm sorry this does nothing at all lol",
+                particles: ["🎃", "🦇", "✨"]
+            },
+            thanksgiving: {
+                title: "Freelance Earning Calculator — Thanksgiving Edition",
+                brand: "🦃 Freelance Calculator",
+                sponsorsLink: "🤝 For Companies (Sponsor Us)",
+                eyebrow: "🦃 Thanksgiving Freelance Calculator 🍂",
+                heroSubtitle: "Happy Thanksgiving! Try estimating your harvest earnings through the form below.(if you're working during Thanksgiving) 🥧",
+                heroCta: "🍂 Let's get to calculating (if you're lazy to scroll to the form)",
+                quoteHeading: "🥧 Try calculate your earnings!",
+                quoteSubmit: "🦃 Request Quote (which does nothing)",
+                earningsHeading: "🍁 Estimated Earnings",
+                earningsIntro: "Estimate your Thanksgiving earnings at $10 per hour.",
+                calcBtn: "Calculate 🍂",
+                resultEmpty: "🍂 Your estimate will appear here.",
+                resultInvalid: "🍂 Please enter a valid number of hours.",
+                resultPrefix: "🦃 Estimated earnings:",
+                resultSuffix: " — Happy Thanksgiving!",
+                quoteAlert: "🦃 I'm sorry this does nothing at all lol",
+                particles: ["🍂", "🍁", "✨"]
+            },
+            blackfriday: {
+                title: "Freelance Earning Calculator — Black Friday Edition",
+                brand: "🏷️ Freelance Calculator",
+                sponsorsLink: "🏷️ Sponsor Us (40% OFF)",
+                eyebrow: "🏷️ Black Friday Freelance Calculator ⚡",
+                heroSubtitle: "Black Friday & Cyber Week are here! Estimate your earnings below — or save 40% on company sponsorships!",
+                heroCta: "⚡ Let's get to calculating (if you're lazy to scroll to the form)",
+                quoteHeading: "🏷️ Try calculate your earnings!",
+                quoteSubmit: "⚡ Request Quote (which does nothing)",
+                earningsHeading: "💳 Estimated Earnings",
+                earningsIntro: "Estimate your earnings at $10 per hour.",
+                calcBtn: "Calculate ⚡",
+                resultEmpty: "⚡ Your estimate will appear here.",
+                resultInvalid: "⚡ Please enter a valid number of hours.",
+                resultPrefix: "⚡ Estimated earnings:",
+                resultSuffix: "",
+                quoteAlert: "⚡ I'm sorry this does nothing at all lol",
+                particles: ["🏷️", "⚡", "✨"]
+            },
+            christmas: {
+                title: "Freelance Earning Calculator — Holiday Edition",
+                brand: "🎄 Freelance Calculator",
+                sponsorsLink: "🤝 For Companies (Sponsor Us)",
+                eyebrow: "❄️ Holiday Freelance Calculator 🎄",
+                heroSubtitle: "Happy Holidays! Try estimating your festive earnings through the form below.(If you're working during christmas) 🎁",
+                heroCta: "🎄 Let's get to calculating (if you're lazy to scroll to the form)",
+                quoteHeading: "🎁 Try calculate your earnings!",
+                quoteSubmit: "🎅 Request Quote (which does nothing)",
+                earningsHeading: "✨ Estimated Earnings",
+                earningsIntro: "Estimate your holiday earnings at $10 per hour.",
+                calcBtn: "Calculate 🎄",
+                resultEmpty: "❄️ Your estimate will appear here.",
+                resultInvalid: "❄️ Please enter a valid number of hours.",
+                resultPrefix: "🎄 Estimated earnings:",
+                resultSuffix: " — Happy Holidays!",
+                quoteAlert: "🎅 Ho ho ho! I'm sorry, this does nothing at all lol",
+                particles: ["❄", "❅", "❆", "•"]
+            }
+        };
+
+        const activeSeason = window.__ACTIVE_SEASON__ || "default";
+        const seasonConfig = SEASONS[activeSeason] || SEASONS.default;
+
+        document.title = seasonConfig.title;
+        document.getElementById("nav-brand").textContent = seasonConfig.brand;
+        document.getElementById("nav-sponsors").textContent = seasonConfig.sponsorsLink;
+        document.getElementById("hero-eyebrow").textContent = seasonConfig.eyebrow;
+        document.getElementById("hero-subtitle").textContent = seasonConfig.heroSubtitle;
+        document.getElementById("hero-cta").textContent = seasonConfig.heroCta;
+        document.getElementById("quote-heading").textContent = seasonConfig.quoteHeading;
+        document.getElementById("quote-submit").textContent = seasonConfig.quoteSubmit;
+        document.getElementById("earnings-heading").textContent = seasonConfig.earningsHeading;
+        document.getElementById("earnings-intro").textContent = seasonConfig.earningsIntro;
+        document.getElementById("calc-btn").textContent = seasonConfig.calcBtn;
+        document.getElementById("result").textContent = seasonConfig.resultEmpty;
+
+        if (activeSeason === "blackfriday") {
+            document.getElementById("ad-tag").textContent = "Black Friday Sale · 40% OFF";
+            document.getElementById("ad-copy").textContent =
+                "🏷️ Black Friday Deal — Companies save 40% on all sponsorship plans (starting at $29/mo).";
+            document.getElementById("ad-cta").textContent = "Claim 40% OFF →";
+            document.getElementById("footer-sponsor-text").textContent =
+                "Black Friday Deal: Companies save 40% on sponsorships!";
+            document.getElementById("footer-sponsor-link").textContent =
+                "Claim your discounted sponsorship plan →";
+        }
+
+        const params = new URLSearchParams(window.location.search);
+        const seasonQuery = params.get("season")
+            ? `?season=${encodeURIComponent(params.get("season"))}`
+            : params.get("christmas") === "1"
+                ? "?christmas=1"
+                : "";
+
+        if (seasonQuery) {
+            document.querySelectorAll("a[href='sponsors.html']").forEach((link) => {
+                link.href = `sponsors.html${seasonQuery}`;
+            });
+        }
+
+        if (seasonConfig.particles.length > 0) {
+            const container = document.getElementById("particles");
+            container.classList.add("active");
+            const count = activeSeason === "christmas" ? 28 : 18;
+
+            for (let i = 0; i < count; i++) {
+                const item = document.createElement("span");
+                item.className = "particle";
+                item.textContent = seasonConfig.particles[i % seasonConfig.particles.length];
+                item.style.left = `${Math.random() * 100}%`;
+                item.style.fontSize = `${0.75 + Math.random() * 0.85}rem`;
+                item.style.opacity = `${0.4 + Math.random() * 0.5}`;
+                item.style.animationDuration = `${7 + Math.random() * 9}s`;
+                item.style.animationDelay = `${-Math.random() * 15}s`;
+                container.appendChild(item);
+            }
+        }
+
+        (function setupHumanVerification() {
+            const mainApp = document.getElementById("main-app");
+            const overlay = document.getElementById("verify-overlay");
+            const card = document.getElementById("verify-card");
+            const checkBtn = document.getElementById("verify-check-btn");
+            const checkbox = document.getElementById("verify-checkbox");
+            const checkLabel = document.getElementById("verify-check-label");
+            const challengeBox = document.getElementById("verify-challenge");
+            const challengePrompt = document.getElementById("challenge-prompt");
+            const challengeGrid = document.getElementById("challenge-grid");
+            const refreshBtn = document.getElementById("challenge-refresh");
+            const statusEl = document.getElementById("verify-status");
+            const honeypot = document.getElementById("verify-hp");
+
+            if (!mainApp || !overlay) return;
+
+            if (window.__IS_VERIFIED__) {
+                mainApp.removeAttribute("inert");
+                return;
+            }
+
+            mainApp.setAttribute("inert", "");
+
+            const VERIFY_ITEMS = [
+                { id: "briefcase", icon: "💼", label: "Briefcase" },
+                { id: "laptop", icon: "💻", label: "Laptop" },
+                { id: "calculator", icon: "🧮", label: "Calculator" },
+                { id: "notepad", icon: "📝", label: "Notepad" },
+                { id: "coffee", icon: "☕", label: "Coffee" },
+                { id: "rocket", icon: "🚀", label: "Rocket" }
+            ];
+
+            const gateShownAt = performance.now();
+            let challengeOpenedAt = 0;
+            let expectedId = "";
+            let isLocked = false;
+
+            function shuffle(list) {
+                const arr = list.slice();
+                for (let i = arr.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [arr[i], arr[j]] = [arr[j], arr[i]];
+                }
+                return arr;
+            }
+
+            function renderChallenge() {
+                const picked = shuffle(VERIFY_ITEMS).slice(0, 4);
+                const target = picked[Math.floor(Math.random() * picked.length)];
+                expectedId = target.id;
+                challengeOpenedAt = performance.now();
+
+                challengePrompt.textContent = "";
+                challengePrompt.append("Tap the ");
+                const strong = document.createElement("strong");
+                strong.textContent = target.label;
+                challengePrompt.append(strong, " icon to continue:");
+
+                challengeGrid.textContent = "";
+                picked.forEach((item) => {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "challenge-option";
+                    btn.textContent = item.icon;
+                    btn.setAttribute("aria-label", item.label);
+                    btn.addEventListener("click", (e) => handleChallengeClick(e, item.id));
+                    challengeGrid.appendChild(btn);
+                });
+            }
+
+            function triggerError(message) {
+                statusEl.textContent = message;
+                statusEl.className = "verify-status error";
+                card.classList.remove("shake");
+                void card.offsetWidth;
+                card.classList.add("shake");
+            }
+
+            function completeVerification() {
+                isLocked = true;
+                checkBtn.classList.remove("is-pending");
+                checkBtn.classList.add("is-passed");
+                checkbox.textContent = "✓";
+                checkLabel.textContent = "Verified — You're human!";
+                challengeBox.classList.remove("active");
+                statusEl.textContent = "Verification complete. Unlocking calculator...";
+                statusEl.className = "verify-status success";
+
+                try {
+                    sessionStorage.setItem("freelance_calc_verified", "1");
+                } catch {
+                    // Ignore storage restrictions
+                }
+
+                window.setTimeout(() => {
+                    document.documentElement.classList.add("is-verified");
+                    mainApp.removeAttribute("inert");
+                }, 420);
+            }
+
+            function handleChallengeClick(event, selectedId) {
+                if (isLocked) return;
+
+                if (!event.isTrusted || honeypot.value !== "") {
+                    triggerError("Automated activity detected. Please try manually.");
+                    renderChallenge();
+                    return;
+                }
+
+                if (performance.now() - challengeOpenedAt < 180) {
+                    triggerError("Too fast — please select the matching icon.");
+                    renderChallenge();
+                    return;
+                }
+
+                if (selectedId === expectedId) {
+                    completeVerification();
+                } else {
+                    triggerError("Not quite right — try this new challenge.");
+                    renderChallenge();
+                }
+            }
+
+            checkBtn.addEventListener("click", (event) => {
+                if (isLocked || challengeBox.classList.contains("active")) return;
+
+                if (!event.isTrusted || honeypot.value !== "") {
+                    triggerError("Suspicious activity detected. Please click manually.");
+                    return;
+                }
+
+                if (performance.now() - gateShownAt < 150) {
+                    triggerError("Please wait a moment and try again.");
+                    return;
+                }
+
+                checkBtn.classList.add("is-pending");
+                checkLabel.textContent = "Checking...";
+                statusEl.textContent = "";
+                statusEl.className = "verify-status";
+
+                window.setTimeout(() => {
+                    checkBtn.classList.remove("is-pending");
+                    checkLabel.textContent = "Almost done — quick check below";
+                    renderChallenge();
+                    challengeBox.classList.add("active");
+                }, 320);
+            });
+
+            refreshBtn.addEventListener("click", () => {
+                if (isLocked) return;
+                statusEl.textContent = "";
+                statusEl.className = "verify-status";
+                renderChallenge();
+            });
+        })();
+
+        const nameInput = document.getElementById("name");
+        const serviceSelect = document.getElementById("service");
+        const hoursInput = document.getElementById("hours");
+        const resultEl = document.getElementById("result");
+        let isHydrating = false;
+
+        function renderSavedProgress(progress, user) {
+            const listEl = document.getElementById("progress-list");
+            const emptyEl = document.getElementById("progress-empty");
+            const totalsEl = document.getElementById("progress-totals");
+            const clearBtn = document.getElementById("clear-progress-btn");
+            const subtitleEl = document.getElementById("progress-subtitle");
+
+            if (!listEl || !emptyEl || !totalsEl) return;
+
+            subtitleEl.textContent = user
+                ? `Synced to Google account (${user.email || user.displayName}).`
+                : "Your entries save automatically here. Sign in with Google above to sync across devices.";
+
+            const history = progress.history || [];
+            const totalHours = history.reduce((sum, item) => sum + Number(item.hours || 0), 0);
+            const totalEarnings = history.reduce((sum, item) => sum + Number(item.earnings || 0), 0);
+            totalsEl.textContent = `${totalHours} hrs · $${totalEarnings.toFixed(2)}`;
+
+            listEl.textContent = "";
+            emptyEl.style.display = history.length === 0 ? "block" : "none";
+            clearBtn.style.display = history.length === 0 ? "none" : "inline-block";
+
+            history.forEach((item) => {
+                const li = document.createElement("li");
+                li.className = "progress-item";
+
+                const info = document.createElement("div");
+                info.className = "progress-item-info";
+
+                const title = document.createElement("span");
+                title.className = "progress-item-title";
+                const who = item.name ? `${item.name} · ` : "";
+                title.textContent = `${who}${item.service} — $${Number(item.earnings).toFixed(2)}`;
+
+                const meta = document.createElement("span");
+                meta.className = "progress-item-meta";
+                const dateLabel = new Date(item.createdAt).toLocaleString(undefined, {
+                    month: "short",
+                    day: "numeric",
+                    hour: "numeric",
+                    minute: "2-digit"
+                });
+                meta.textContent = `${item.hours} hrs @ $10/hr · ${dateLabel}`;
+
+                info.append(title, meta);
+
+                const btns = document.createElement("div");
+                btns.className = "progress-item-btns";
+
+                const loadBtn = document.createElement("button");
+                loadBtn.type = "button";
+                loadBtn.className = "btn-ghost";
+                loadBtn.textContent = "Load";
+                loadBtn.addEventListener("click", () => {
+                    isHydrating = true;
+                    nameInput.value = item.name || "";
+                    serviceSelect.value = item.service || "Website Design";
+                    hoursInput.value = String(item.hours);
+                    isHydrating = false;
+
+                    resultEl.textContent = `${seasonConfig.resultPrefix} $${Number(item.earnings).toFixed(2)}${seasonConfig.resultSuffix}`;
+                    resultEl.classList.add("success");
+
+                    if (window.AccountSync) {
+                        window.AccountSync.saveCalculatorFields({
+                            name: nameInput.value,
+                            service: serviceSelect.value,
+                            hours: hoursInput.value
+                        });
+                    }
+                });
+
+                const delBtn = document.createElement("button");
+                delBtn.type = "button";
+                delBtn.className = "btn-ghost";
+                delBtn.setAttribute("aria-label", "Delete saved calculation");
+                delBtn.textContent = "×";
+                delBtn.addEventListener("click", () => {
+                    if (window.AccountSync) {
+                        window.AccountSync.deleteHistoryItem(item.id);
+                    }
+                });
+
+                btns.append(loadBtn, delBtn);
+                li.append(info, btns);
+                listEl.appendChild(li);
+            });
+        }
+
+        function hydrateCalculatorFromSync(progress, user) {
+            isHydrating = true;
+            const calc = progress.calculator || {};
+            if (calc.name) nameInput.value = calc.name;
+            else if (user && user.displayName && !nameInput.value) {
+                nameInput.value = user.displayName;
+            }
+
+            if (calc.service) serviceSelect.value = calc.service;
+            if (calc.hours !== "" && calc.hours !== undefined) {
+                hoursInput.value = calc.hours;
+                const h = Number(calc.hours);
+                if (Number.isFinite(h) && h >= 0) {
+                    resultEl.textContent = `${seasonConfig.resultPrefix} $${(h * 10).toFixed(2)}${seasonConfig.resultSuffix}`;
+                    resultEl.classList.add("success");
+                }
+            }
+            isHydrating = false;
+
+            renderSavedProgress(progress, user);
+        }
+
+        if (window.AccountSync) {
+            hydrateCalculatorFromSync(window.AccountSync.getState(), window.AccountSync.getUser());
+            window.AccountSync.subscribe((progress, user) => {
+                hydrateCalculatorFromSync(progress, user);
+            });
+
+            [nameInput, serviceSelect, hoursInput].forEach((el) => {
+                el.addEventListener("input", () => {
+                    if (isHydrating) return;
+                    window.AccountSync.saveCalculatorFields({
+                        name: nameInput.value,
+                        service: serviceSelect.value,
+                        hours: hoursInput.value
+                    });
+                });
+                el.addEventListener("change", () => {
+                    if (isHydrating) return;
+                    window.AccountSync.saveCalculatorFields({
+                        name: nameInput.value,
+                        service: serviceSelect.value,
+                        hours: hoursInput.value
+                    });
+                });
+            });
+        }
+
+        function clearSavedProgress() {
+            if (window.AccountSync) {
+                window.AccountSync.clearHistory();
+            }
+        }
+
         function calculate() {
-            const hoursInput = document.getElementById("hours");
-            const result = document.getElementById("result");
             const hours = Number(hoursInput.value);
 
             if (hoursInput.value === "" || !Number.isFinite(hours) || hours < 0) {
-                result.textContent = "Please enter a valid number of hours.";
-                result.classList.remove("success");
+                resultEl.textContent = seasonConfig.resultInvalid;
+                resultEl.classList.remove("success");
                 hoursInput.focus();
                 return;
             }
 
             const earnings = hours * 10;
-            result.textContent = `Estimated earnings: $${earnings.toFixed(2)}`;
-            result.classList.add("success");
+            resultEl.textContent = `${seasonConfig.resultPrefix} $${earnings.toFixed(2)}${seasonConfig.resultSuffix}`;
+            resultEl.classList.add("success");
+
+            if (window.AccountSync) {
+                window.AccountSync.recordCalculation({
+                    name: nameInput.value.trim(),
+                    service: serviceSelect.value,
+                    hours,
+                    earnings
+                });
+            }
         }
 
         function submitQuote(event) {
-            event.preventDefault
-            alert("I'm sorry this does nothing at all lol");
+            event.preventDefault();
+            const quoteResult = document.getElementById("quote-result");
+            if (quoteResult) {
+                quoteResult.textContent = seasonConfig.quoteAlert;
+                quoteResult.classList.add("visible");
+            }
         }
+
+        (function setupHeroScroll() {
+            const cta = document.getElementById("hero-cta");
+            const area = document.getElementById("calculating-area");
+            if (!cta || !area) return;
+
+            let activeScrollFrame = null;
+            let highlightTimer = null;
+
+            function easeInOutQuint(t) {
+                return t < 0.5
+                    ? 16 * t * t * t * t * t
+                    : 1 - Math.pow(-2 * t + 2, 5) / 2;
+            }
+
+            function cancelActiveScroll() {
+                if (activeScrollFrame) {
+                    cancelAnimationFrame(activeScrollFrame);
+                    activeScrollFrame = null;
+                    document.documentElement.style.scrollBehavior = "";
+                }
+            }
+
+            function highlightCalculatingArea() {
+                const cards = area.querySelectorAll(".card");
+                cards.forEach((card) => card.classList.add("is-highlighted"));
+
+                window.clearTimeout(highlightTimer);
+                highlightTimer = window.setTimeout(() => {
+                    cards.forEach((card) => card.classList.remove("is-highlighted"));
+                }, 900);
+            }
+
+            window.addEventListener("wheel", cancelActiveScroll, { passive: true });
+            window.addEventListener("touchstart", cancelActiveScroll, { passive: true });
+
+            cta.addEventListener("click", (event) => {
+                event.preventDefault();
+
+                if (window.__REDUCED_MOTION__) {
+                    area.scrollIntoView({ behavior: "auto", block: "start" });
+                    highlightCalculatingArea();
+                    return;
+                }
+
+                cancelActiveScroll();
+
+                const startY = window.scrollY || window.pageYOffset;
+                const targetTop = area.getBoundingClientRect().top + startY - 20;
+                const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+                const endY = Math.min(Math.max(0, targetTop), maxScroll);
+                const distance = endY - startY;
+
+                if (Math.abs(distance) < 4) {
+                    highlightCalculatingArea();
+                    return;
+                }
+
+                const duration = Math.min(920, Math.max(680, Math.abs(distance) * 1.15));
+                const startTime = performance.now();
+                let triggeredHighlight = false;
+
+                document.documentElement.style.scrollBehavior = "auto";
+
+                function step(now) {
+                    const elapsed = now - startTime;
+                    const progress = Math.min(1, elapsed / duration);
+                    const eased = easeInOutQuint(progress);
+
+                    window.scrollTo({
+                        top: startY + distance * eased,
+                        behavior: "instant"
+                    });
+
+                    if (!triggeredHighlight && progress >= 0.72) {
+                        triggeredHighlight = true;
+                        highlightCalculatingArea();
+                    }
+
+                    if (progress < 1) {
+                        activeScrollFrame = requestAnimationFrame(step);
+                    } else {
+                        activeScrollFrame = null;
+                        document.documentElement.style.scrollBehavior = "";
+                    }
+                }
+
+                activeScrollFrame = requestAnimationFrame(step);
+            });
+        })();
+
+        let flipAudioCtx = null;
+
+        function playPageFlipSound() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+
+                if (!flipAudioCtx) {
+                    flipAudioCtx = new AudioCtx();
+                }
+                if (flipAudioCtx.state === "suspended") {
+                    flipAudioCtx.resume();
+                }
+
+                const ctx = flipAudioCtx;
+                const now = ctx.currentTime;
+                const duration = 0.34;
+                const sampleCount = Math.floor(ctx.sampleRate * duration);
+                const noiseBuffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
+                const data = noiseBuffer.getChannelData(0);
+
+                let b0 = 0, b1 = 0, b2 = 0;
+                for (let i = 0; i < sampleCount; i++) {
+                    const white = Math.random() * 2 - 1;
+                    b0 = 0.99765 * b0 + white * 0.099046;
+                    b1 = 0.96300 * b1 + white * 0.2965164;
+                    b2 = 0.57000 * b2 + white * 1.0526913;
+                    data[i] = (b0 + b1 + b2 + white * 0.1848) * 0.14;
+                }
+
+                const liftSrc = ctx.createBufferSource();
+                liftSrc.buffer = noiseBuffer;
+                const liftFilter = ctx.createBiquadFilter();
+                liftFilter.type = "bandpass";
+                liftFilter.frequency.setValueAtTime(2600, now);
+                liftFilter.Q.setValueAtTime(2.0, now);
+                const liftGain = ctx.createGain();
+                liftGain.gain.setValueAtTime(0.001, now);
+                liftGain.gain.linearRampToValueAtTime(0.22, now + 0.012);
+                liftGain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+                liftSrc.connect(liftFilter).connect(liftGain).connect(ctx.destination);
+                liftSrc.start(now);
+                liftSrc.stop(now + 0.08);
+
+                const swishSrc = ctx.createBufferSource();
+                swishSrc.buffer = noiseBuffer;
+                const swishFilter = ctx.createBiquadFilter();
+                swishFilter.type = "bandpass";
+                swishFilter.frequency.setValueAtTime(850, now + 0.02);
+                swishFilter.frequency.exponentialRampToValueAtTime(2900, now + 0.12);
+                swishFilter.frequency.exponentialRampToValueAtTime(1050, now + 0.25);
+                swishFilter.Q.setValueAtTime(0.9, now);
+                const swishGain = ctx.createGain();
+                swishGain.gain.setValueAtTime(0.001, now + 0.015);
+                swishGain.gain.linearRampToValueAtTime(0.32, now + 0.10);
+                swishGain.gain.exponentialRampToValueAtTime(0.001, now + 0.27);
+                swishSrc.connect(swishFilter).connect(swishGain).connect(ctx.destination);
+                swishSrc.start(now + 0.015);
+                swishSrc.stop(now + 0.28);
+
+                const settleSrc = ctx.createBufferSource();
+                settleSrc.buffer = noiseBuffer;
+                const settleFilter = ctx.createBiquadFilter();
+                settleFilter.type = "lowpass";
+                settleFilter.frequency.setValueAtTime(480, now + 0.18);
+                const settleGain = ctx.createGain();
+                settleGain.gain.setValueAtTime(0.001, now + 0.18);
+                settleGain.gain.linearRampToValueAtTime(0.14, now + 0.22);
+                settleGain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+                settleSrc.connect(settleFilter).connect(settleGain).connect(ctx.destination);
+                settleSrc.start(now + 0.18);
+                settleSrc.stop(now + 0.33);
+            } catch {
+                // Ignore if Web Audio API is unavailable
+            }
+        }
+
+        (function setupPageTransitions() {
+            const pageContent = document.querySelector(".page-content");
+            if (!pageContent) return;
+
+            pageContent.addEventListener("animationend", () => {
+                document.documentElement.classList.remove("vt-fallback-enter");
+            });
+
+            window.addEventListener("pageshow", () => {
+                document.documentElement.classList.remove("vt-fallback-enter");
+                pageContent.classList.remove("is-leaving", "is-lifting");
+            });
+
+            let isNavigating = false;
+
+            document.addEventListener("click", (event) => {
+                if (
+                    isNavigating ||
+                    event.defaultPrevented ||
+                    event.button !== 0 ||
+                    event.metaKey ||
+                    event.ctrlKey ||
+                    event.shiftKey ||
+                    event.altKey
+                ) {
+                    return;
+                }
+
+                const link = event.target.closest("a[href]");
+                if (!link) return;
+                if (link.target && link.target !== "_self") return;
+                if (link.hasAttribute("download")) return;
+
+                const rawHref = link.getAttribute("href") || "";
+                if (!rawHref || rawHref.startsWith("#")) return;
+
+                let targetUrl;
+                try {
+                    targetUrl = new URL(link.href, window.location.href);
+                } catch {
+                    return;
+                }
+
+                const sameOriginOrFile =
+                    window.location.protocol === "file:"
+                        ? targetUrl.protocol === "file:"
+                        : targetUrl.origin === window.location.origin;
+
+                const isHtmlNav =
+                    sameOriginOrFile &&
+                    targetUrl.pathname.toLowerCase().endsWith(".html") &&
+                    targetUrl.href !== window.location.href;
+
+                if (!isHtmlNav) return;
+
+                playPageFlipSound();
+
+                if (window.__REDUCED_MOTION__) return;
+
+                event.preventDefault();
+                isNavigating = true;
+
+                document.documentElement.classList.remove("vt-fallback-enter");
+                void pageContent.offsetWidth;
+
+                if (window.__USE_FALLBACK_TRANSITION__) {
+                    pageContent.classList.add("is-leaving");
+                    window.setTimeout(() => {
+                        window.location.href = targetUrl.href;
+                    }, 435);
+                } else {
+                    pageContent.classList.add("is-lifting");
+                    window.setTimeout(() => {
+                        window.location.href = targetUrl.href;
+                    }, 220);
+                }
+            });
+        })();
     </script>
 </body>
+</html>

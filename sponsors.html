@@ -1,0 +1,2147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company Sponsorship Subscriptions — Freelance Earning Calculator</title>
+    <meta name="description" content="Explore recurring monthly and yearly company sponsorship subscriptions for the Freelance Earning Calculator." />
+    <meta property="og:title" content="Company Sponsorship Subscriptions — Freelance Earning Calculator" />
+    <meta property="og:description" content="Explore recurring monthly and yearly company sponsorship subscriptions for the Freelance Earning Calculator." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script>
+        (function () {
+            const now = new Date();
+            const params = new URLSearchParams(window.location.search);
+            const validSeasons = [
+                "newyear", "valentine", "spring", "summer",
+                "halloween", "thanksgiving", "blackfriday", "christmas"
+            ];
+
+            let season = "default";
+            const override = params.get("season");
+
+            if (override && validSeasons.includes(override)) {
+                season = override;
+            } else if (params.get("christmas") === "1") {
+                season = "christmas";
+            } else {
+                const m = now.getMonth() + 1;
+                const d = now.getDate();
+
+                if (m === 12) season = "christmas";
+                else if (m === 1 && d <= 7) season = "newyear";
+                else if (m === 2 && d >= 10 && d <= 15) season = "valentine";
+                else if ((m === 3 && d >= 20) || (m === 4 && d <= 15)) season = "spring";
+                else if ((m === 6 && d >= 21) || m === 7 || m === 8) season = "summer";
+                else if (m === 10 && d >= 20) season = "halloween";
+                else if (m === 11) {
+                    const nov1Day = new Date(now.getFullYear(), 10, 1).getDay();
+                    const firstThursday = 1 + ((4 - nov1Day + 7) % 7);
+                    const thanksgivingDay = firstThursday + 21;
+
+                    if (d >= thanksgivingDay - 6 && d <= thanksgivingDay) {
+                        season = "thanksgiving";
+                    } else if (d > thanksgivingDay) {
+                        season = "blackfriday";
+                    }
+                }
+            }
+
+            window.__ACTIVE_SEASON__ = season;
+            if (season !== "default") {
+                document.documentElement.classList.add(`season-${season}`);
+                if (season === "christmas") {
+                    document.documentElement.classList.add("christmas");
+                }
+            }
+
+            const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            const supportsCrossDocVT =
+                typeof CSSViewTransitionRule !== "undefined" &&
+                "onpageswap" in window &&
+                window.location.protocol !== "file:";
+
+            window.__REDUCED_MOTION__ = reducedMotion;
+            window.__USE_FALLBACK_TRANSITION__ = !supportsCrossDocVT && !reducedMotion;
+            if (window.__USE_FALLBACK_TRANSITION__) {
+                document.documentElement.classList.add("vt-fallback-enter");
+            }
+
+            let alreadyVerified = false;
+            try {
+                if (params.get("verify") === "1") {
+                    sessionStorage.removeItem("freelance_calc_verified");
+                } else {
+                    alreadyVerified = sessionStorage.getItem("freelance_calc_verified") === "1";
+                }
+            } catch {
+                alreadyVerified = false;
+            }
+
+            window.__IS_VERIFIED__ = alreadyVerified;
+            if (alreadyVerified) {
+                document.documentElement.classList.add("is-verified");
+            }
+        })();
+    </script>
+
+    <style>
+        @view-transition {
+            navigation: auto;
+        }
+
+        :root {
+            --ink: #172554;
+            --muted: #64748b;
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --accent: #4338ca;
+            --accent-mid: #4f46e5;
+            --gold: #4f46e5;
+            --surface: #ffffff;
+            --background: #f5f7ff;
+            --border: #dbe2f0;
+            --success: #166534;
+            --body-glow: radial-gradient(circle at top left, #e0e7ff 0, transparent 34rem);
+            --hero-bg: linear-gradient(135deg, #4338ca, #7c3aed);
+            --hero-eyebrow: #ddd6fe;
+            --hero-sub: #ede9fe;
+            --hero-btn-hover: #f3f0ff;
+            --nav-hover-bg: #eef2ff;
+            --badge-bg: #eef2ff;
+            --badge-ink: #4338ca;
+            --summary-bg: #eef2ff;
+            --summary-border: #dbe2f0;
+        }
+
+        html.season-newyear {
+            --ink: #0f172a;
+            --muted: #475569;
+            --primary: #1d4ed8;
+            --primary-dark: #1e40af;
+            --accent: #0f172a;
+            --accent-mid: #1e3a8a;
+            --gold: #d97706;
+            --background: #C2C908;
+            --border: #cbd5e1;
+            --body-glow: radial-gradient(circle at top left, #fef3c7 0, transparent 32rem),
+                         radial-gradient(circle at top right, #dbeafe 0, transparent 28rem);
+            --hero-bg: linear-gradient(135deg, #0f172a 0%, #1e3a8a 65%, #b45309 100%);
+            --hero-eyebrow: #fde68a;
+            --hero-sub: #e2e8f0;
+            --hero-btn-hover: #fffbeb;
+            --nav-hover-bg: #eff6ff;
+            --badge-bg: #fef3c7;
+            --badge-ink: #92400e;
+            --summary-bg: #eff6ff;
+            --summary-border: #bfdbfe;
+        }
+
+        html.season-valentine {
+            --ink: #4c0519;
+            --muted: #7f1d1d;
+            --primary: #be123c;
+            --primary-dark: #FF2190;
+            --accent: #FF2190;
+            --accent-mid: #be123c;
+            --gold: #db2777;
+            --background: #FFA1F6;
+            --border: #fecdd3;
+            --body-glow: radial-gradient(circle at top left, #FFA1F6 0, transparent 32rem),
+                         radial-gradient(circle at top right, #fce7f3 0, transparent 28rem);
+            --hero-bg: linear-gradient(135deg, #881337 0%, #be123c 55%, #db2777 100%);
+            --hero-eyebrow: #fbcfe8;
+            --hero-sub: #FFA1F6;
+            --hero-btn-hover: #FFA1F6;
+            --nav-hover-bg: #FFA1F6;
+            --badge-bg: #FFA1F6;
+            --badge-ink: #FF2190;
+            --summary-bg: #FFA1F6;
+            --summary-border: #fecdd3;
+        }
+
+        html.season-spring {
+            --ink: #064e3b;
+            --muted: #4b6358;
+            --primary: #047857;
+            --primary-dark: #065f46;
+            --accent: #065f46;
+            --accent-mid: #047857;
+            --gold: #db2777;
+            --background: #f2fbf7;
+            --border: #ccebd9;
+            --body-glow: radial-gradient(circle at top left, #d1fae5 0, transparent 32rem),
+                         radial-gradient(circle at top right, #fce7f3 0, transparent 28rem);
+            --hero-bg: linear-gradient(135deg, #065f46 0%, #059669 55%, #0d9488 100%);
+            --hero-eyebrow: #fde68a;
+            --hero-sub: #ecfdf5;
+            --hero-btn-hover: #ecfdf5;
+            --nav-hover-bg: #d1fae5;
+            --badge-bg: #d1fae5;
+            --badge-ink: #065f46;
+            --summary-bg: #ecfdf5;
+            --summary-border: #a7f3d0;
+        }
+
+        html.season-summer {
+            --ink: #0c4a6e;
+            --muted: #475569;
+            --primary: #0369a1;
+            --primary-dark: #075985;
+            --accent: #075985;
+            --accent-mid: #0369a1;
+            --gold: #d97706;
+            --background: #f0f9ff;
+            --border: #bae6fd;
+            --body-glow: radial-gradient(circle at top left, #bae6fd 0, transparent 32rem),
+                         radial-gradient(circle at top right, #fef3c7 0, transparent 28rem);
+            --hero-bg: linear-gradient(135deg, #075985 0%, #0284c7 55%, #0d9488 100%);
+            --hero-eyebrow: #fef08a;
+            --hero-sub: #e0f2fe;
+            --hero-btn-hover: #f0f9ff;
+            --nav-hover-bg: #e0f2fe;
+            --badge-bg: #e0f2fe;
+            --badge-ink: #075985;
+            --summary-bg: #e0f2fe;
+            --summary-border: #7dd3fc;
+        }
+
+        html.season-halloween {
+            --ink: #1e1b2e;
+            --muted: #57534e;
+            --primary: #c2410c;
+            --primary-dark: #9a3412;
+            --accent: #3b0764;
+            --accent-mid: #581c87;
+            --gold: #ea580c;
+            --background: #faf7f5;
+            --border: #e7d8cc;
+            --body-glow: radial-gradient(circle at top left, #fed7aa 0, transparent 32rem),
+                         radial-gradient(circle at top right, #e9d5ff 0, transparent 28rem);
+            --hero-bg: linear-gradient(135deg, #1f1235 0%, #581c87 50%, #c2410c 100%);
+            --hero-eyebrow: #fdba74;
+            --hero-sub: #f3e8ff;
+            --hero-btn-hover: #fff7ed;
+            --nav-hover-bg: #ffedd5;
+            --badge-bg: #ffedd5;
+            --badge-ink: #9a3412;
+            --summary-bg: #fff7ed;
+            --summary-border: #fed7aa;
+        }
+
+        html.season-thanksgiving {
+            --ink: #29180b;
+            --muted: #6b4c35;
+            --primary: #DE6012;
+            --primary-dark: #7c2d12;
+            --accent: #78350f;
+            --accent-mid: #92400e;
+            --gold: #F7B814;
+            --background: #FF934D;
+            --border: #ead7c3;
+            --body-glow: radial-gradient(circle at top left, #fef3c7 0, transparent 32rem),
+                         radial-gradient(circle at top right, #ffedd5 0, transparent 28rem);
+            --hero-bg: linear-gradient(135deg, #451a03 0%, #DE6012 55%, #b45309 100%);
+            --hero-eyebrow: #fde68a;
+            --hero-sub: #ffedd5;
+            --hero-btn-hover: #fffbeb;
+            --nav-hover-bg: #fef3c7;
+            --badge-bg: #fef3c7;
+            --badge-ink: #78350f;
+            --summary-bg: #fffbeb;
+            --summary-border: #fde68a;
+        }
+
+        html.season-blackfriday {
+            --ink: #111827;
+            --muted: #4b5563;
+            --primary: #111827;
+            --primary-dark: #030712;
+            --accent: #111827;
+            --accent-mid: #1f2937;
+            --gold: #d97706;
+            --background: #f8fafc;
+            --border: #cbd5e1;
+            --body-glow: radial-gradient(circle at top left, #fef3c7 0, transparent 30rem),
+                         radial-gradient(circle at top right, #e2e8f0 0, transparent 28rem);
+            --hero-bg: linear-gradient(135deg, #030712 0%, #1f2937 65%, #92400e 100%);
+            --hero-eyebrow: #fbbf24;
+            --hero-sub: #e5e7eb;
+            --hero-btn-hover: #fffbeb;
+            --nav-hover-bg: #fef3c7;
+            --badge-bg: #fef3c7;
+            --badge-ink: #92400e;
+            --summary-bg: #fefce8;
+            --summary-border: #fde68a;
+        }
+
+        html.season-christmas {
+            --ink: #1e293b;
+            --muted: #52637a;
+            --primary: #b91c1c;
+            --primary-dark: #991b1b;
+            --accent: #14532d;
+            --accent-mid: #166534;
+            --gold: #d97706;
+            --background: #F05959;
+            --border: #d5e3da;
+            --body-glow: radial-gradient(circle at top left, #dcfce7 0, transparent 32rem),
+                         radial-gradient(circle at top right, #fee2e2 0, transparent 28rem);
+            --hero-bg: linear-gradient(135deg, #14532d 0%, #166534 45%, #991b1b 100%);
+            --hero-eyebrow: #fde68a;
+            --hero-sub: #f0fdf4;
+            --hero-btn-hover: #fef2f2;
+            --nav-hover-bg: #f0fdf4;
+            --badge-bg: #ecfdf5;
+            --badge-ink: #14532d;
+            --summary-bg: #f0fdf4;
+            --summary-border: #bbf7d0;
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            position: relative;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 32px 20px 48px;
+            color: var(--ink);
+            background: var(--body-glow), var(--background);
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+                sans-serif;
+            line-height: 1.6;
+        }
+
+        html:not(.is-verified) body { overflow: hidden; height: 100vh; }
+
+        .particles {
+            display: none;
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 10;
+            overflow: hidden;
+        }
+
+        .particles.active { display: block; }
+
+        .particle {
+            position: absolute;
+            top: -10%;
+            color: #ffffff;
+            text-shadow: 0 0 6px rgb(15 23 42 / 22%);
+            user-select: none;
+            animation: drift linear infinite;
+        }
+
+        @keyframes drift {
+            0% { transform: translateY(0) translateX(0) rotate(0deg); }
+            50% { transform: translateY(55vh) translateX(18px) rotate(180deg); }
+            100% { transform: translateY(115vh) translateX(-14px) rotate(360deg); }
+        }
+
+        main {
+            position: relative;
+            z-index: 2;
+            width: min(100%, 960px);
+            margin: 0 auto;
+            transition: filter 420ms ease, transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        html:not(.is-verified) main {
+            filter: blur(8px) saturate(0.85);
+            transform: scale(0.992);
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .verify-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgb(15 23 42 / 48%);
+            backdrop-filter: blur(6px);
+            opacity: 1;
+            transition: opacity 380ms cubic-bezier(0.16, 1, 0.3, 1),
+                        visibility 380ms ease;
+        }
+
+        html.is-verified .verify-overlay {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .verify-card {
+            position: relative;
+            width: min(100%, 440px);
+            padding: 28px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-top: 5px solid var(--primary);
+            border-radius: 20px;
+            box-shadow: 0 24px 54px rgb(15 23 42 / 28%);
+            transform: translateY(0) scale(1);
+            transition: transform 380ms cubic-bezier(0.16, 1, 0.3, 1),
+                        opacity 340ms ease;
+        }
+
+        html.is-verified .verify-card {
+            transform: translateY(10px) scale(0.96);
+            opacity: 0;
+        }
+
+        .verify-card.shake { animation: verifyShake 380ms ease; }
+
+        @keyframes verifyShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+
+        .verify-header { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+
+        .verify-shield {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: var(--nav-hover-bg);
+            color: var(--primary);
+            font-size: 1.35rem;
+            flex-shrink: 0;
+        }
+
+        .verify-title { margin: 0; color: var(--ink); font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
+        .verify-subtitle { margin: 0 0 18px; color: var(--muted); font-size: 0.94rem; }
+
+        .verify-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 16px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+        }
+
+        .verify-check-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: var(--ink);
+            font: inherit;
+            font-weight: 650;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .verify-checkbox {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 26px;
+            border: 2px solid var(--border);
+            border-radius: 7px;
+            background: white;
+            color: white;
+            font-size: 0.95rem;
+            font-weight: 800;
+            flex-shrink: 0;
+            transition: background 200ms ease, border-color 200ms ease, transform 200ms ease;
+        }
+
+        .verify-check-btn:hover .verify-checkbox { border-color: var(--primary); }
+
+        .verify-check-btn.is-pending .verify-checkbox {
+            border-color: var(--primary);
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: verifySpin 700ms linear infinite;
+        }
+
+        @keyframes verifySpin { to { transform: rotate(360deg); } }
+
+        .verify-check-btn.is-passed .verify-checkbox {
+            background: var(--success);
+            border-color: var(--success);
+            transform: scale(1.06);
+        }
+
+        .verify-badge-label {
+            color: var(--muted);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .verify-challenge {
+            display: none;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px dashed var(--border);
+        }
+
+        .verify-challenge.active {
+            display: block;
+            animation: challengeFadeIn 280ms cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes challengeFadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .challenge-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+        .challenge-prompt { margin: 0; color: var(--ink); font-size: 0.94rem; }
+
+        .challenge-refresh {
+            padding: 4px 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: white;
+            color: var(--muted);
+            font: inherit;
+            font-size: 0.8rem;
+            font-weight: 650;
+            cursor: pointer;
+            transition: color 150ms ease, border-color 150ms ease;
+        }
+
+        .challenge-refresh:hover { color: var(--primary); border-color: var(--primary); }
+        .challenge-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+
+        .challenge-option {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 58px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: #f8fafc;
+            font-size: 1.55rem;
+            cursor: pointer;
+            transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+                        border-color 160ms ease,
+                        background 160ms ease,
+                        box-shadow 160ms ease;
+        }
+
+        .challenge-option:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary);
+            background: var(--nav-hover-bg);
+            box-shadow: 0 6px 14px rgb(15 23 42 / 8%);
+        }
+
+        .challenge-option:active { transform: scale(0.95); }
+        .verify-status { margin: 12px 0 0; min-height: 22px; font-size: 0.88rem; font-weight: 600; color: var(--muted); }
+        .verify-status.error { color: #b91c1c; }
+        .verify-status.success { color: var(--success); }
+
+        .hp-field {
+            position: absolute;
+            left: -9999px;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .verified-pill {
+            display: none;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: var(--success);
+            font-size: 0.76rem;
+            font-weight: 700;
+        }
+
+        html.is-verified .verified-pill { display: inline-flex; }
+
+        .site-nav {
+            position: relative;
+            z-index: 3;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+            padding: 12px 18px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 4px 14px rgb(23 37 84 / 5%);
+            view-transition-name: site-nav;
+        }
+
+        .page-content {
+            position: relative;
+            view-transition-name: page-content;
+            transform-origin: right center;
+            backface-visibility: hidden;
+            will-change: transform, opacity, filter;
+            transition: transform 230ms cubic-bezier(0.16, 1, 0.3, 1),
+                        filter 230ms ease;
+        }
+
+        .page-content::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 24px;
+            pointer-events: none;
+            opacity: 0;
+            background: linear-gradient(
+                270deg,
+                rgb(15 23 42 / 18%) 0%,
+                rgb(255 255 255 / 24%) 36%,
+                rgb(15 23 42 / 6%) 72%,
+                rgb(15 23 42 / 22%) 100%
+            );
+            transition: opacity 320ms cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .page-content.is-lifting {
+            transform: perspective(2400px) scale(1.006);
+            filter: drop-shadow(0 16px 28px rgb(15 23 42 / 15%));
+            pointer-events: none;
+        }
+
+        .page-content.is-lifting::after { opacity: 0.42; }
+
+        .page-content.is-leaving {
+            pointer-events: none;
+            animation: fallbackFlipBackOut 440ms cubic-bezier(0.25, 0.85, 0.35, 1) forwards;
+        }
+
+        .page-content.is-leaving::after { opacity: 1; }
+
+        html.vt-fallback-enter .page-content {
+            transform-origin: left center;
+            animation: pageFlipForwardIn 640ms cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        @keyframes fallbackFlipBackOut {
+            0% { opacity: 1; transform: perspective(2400px) rotateY(0deg) skewY(0deg) scale(1.006); filter: brightness(1) drop-shadow(0 14px 26px rgb(15 23 42 / 14%)); }
+            35% { opacity: 0.94; transform: perspective(2400px) rotateY(22deg) skewY(1.3deg) scale(1.003); filter: brightness(0.95) drop-shadow(-16px 16px 26px rgb(15 23 42 / 20%)); }
+            75% { opacity: 0.42; transform: perspective(2400px) rotateY(48deg) skewY(1.8deg) scale(0.986); filter: brightness(0.86); }
+            100% { opacity: 0; transform: perspective(2400px) rotateY(64deg) skewY(1.2deg) scale(0.974); filter: brightness(0.8); }
+        }
+
+        ::view-transition-group(root) { animation-duration: 680ms; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+        ::view-transition-group(site-nav) { z-index: 10; animation-duration: 600ms; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+        ::view-transition-group(page-content), ::view-transition-image-pair(page-content) { overflow: visible; perspective: 2400px; }
+        ::view-transition-old(page-content) { z-index: 2; backface-visibility: hidden; transform-origin: left center; animation: pageFlipForwardOut 660ms cubic-bezier(0.25, 0.85, 0.35, 1) both; }
+        ::view-transition-new(page-content) { z-index: 1; backface-visibility: hidden; transform-origin: left center; animation: pageFlipForwardIn 680ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+        @keyframes pageFlipForwardOut {
+            0% { opacity: 1; transform: perspective(2400px) rotateY(0deg) skewY(0deg) scale(1.006); filter: brightness(1) drop-shadow(0 14px 26px rgb(15 23 42 / 14%)); }
+            25% { opacity: 0.98; transform: perspective(2400px) rotateY(-18deg) skewY(-1.1deg) scale(1.004); filter: brightness(0.97) drop-shadow(14px 16px 26px rgb(15 23 42 / 20%)); }
+            55% { opacity: 0.78; transform: perspective(2400px) rotateY(-46deg) skewY(-1.8deg) scale(0.994); filter: brightness(0.90) drop-shadow(16px 16px 24px rgb(15 23 42 / 18%)); }
+            82% { opacity: 0.28; transform: perspective(2400px) rotateY(-72deg) skewY(-1.4deg) scale(0.98); filter: brightness(0.82); }
+            100% { opacity: 0; transform: perspective(2400px) rotateY(-86deg) skewY(-0.8deg) scale(0.972); filter: brightness(0.76); }
+        }
+
+        @keyframes pageFlipForwardIn {
+            0% { opacity: 0; transform: perspective(2400px) translateX(20px) rotateY(9deg) skewY(0.6deg) scale(0.984); filter: brightness(0.9); }
+            50% { opacity: 0.88; transform: perspective(2400px) translateX(6px) rotateY(3deg) skewY(0.2deg) scale(0.995); filter: brightness(0.96); }
+            100% { opacity: 1; transform: perspective(2400px) translateX(0) rotateY(0deg) skewY(0deg) scale(1); filter: brightness(1); }
+        }
+
+        .brand { color: var(--accent); font-weight: 800; text-decoration: none; letter-spacing: -0.02em; }
+        .nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+        .nav-link {
+            padding: 8px 14px;
+            border-radius: 10px;
+            color: var(--ink);
+            font-size: 0.92rem;
+            font-weight: 650;
+            text-decoration: none;
+            transition: background 180ms ease, color 180ms ease;
+        }
+
+        .nav-link:hover { background: var(--nav-hover-bg); color: var(--accent); }
+        .nav-link.active { background: var(--accent); color: white; }
+
+        /* Google Account Controls */
+        .account-controls { display: inline-flex; align-items: center; }
+
+        .google-signin-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #ffffff;
+            color: #1f2937;
+            font: inherit;
+            font-size: 0.86rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgb(15 23 42 / 6%);
+            transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+        }
+
+        .google-signin-btn:hover {
+            border-color: var(--primary);
+            background: var(--nav-hover-bg);
+            transform: translateY(-1px);
+        }
+
+        .account-user-chip {
+            display: inline-flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 8px 4px 6px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: #f8fafc;
+        }
+
+        .account-avatar { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
+
+        .account-name {
+            max-width: 140px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .sync-badge {
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            background: #f0fdf4;
+            color: var(--success);
+            border: 1px solid #bbf7d0;
+        }
+
+        .sync-badge.sync-syncing { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+        .sync-badge.sync-error { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+
+        .account-signout-btn {
+            padding: 3px 9px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: white;
+            color: var(--muted);
+            font: inherit;
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .account-signout-btn:hover { color: #b91c1c; border-color: #fecaca; }
+
+        .account-toast {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            z-index: 60;
+            max-width: min(92vw, 380px);
+            padding: 12px 16px;
+            border: 1px solid #bbf7d0;
+            border-radius: 12px;
+            background: #f0fdf4;
+            color: #166534;
+            font-size: 0.9rem;
+            font-weight: 650;
+            box-shadow: 0 14px 32px rgb(15 23 42 / 18%);
+            opacity: 0;
+            transform: translateY(10px);
+            pointer-events: none;
+            transition: opacity 240ms ease, transform 240ms ease;
+        }
+
+        .account-toast.is-error { border-color: #fecaca; background: #fef2f2; color: #991b1b; }
+        .account-toast.visible { opacity: 1; transform: translateY(0); }
+
+        .hero {
+            position: relative;
+            overflow: hidden;
+            padding: 56px 48px;
+            color: white;
+            background: var(--hero-bg);
+            border-radius: 24px;
+            box-shadow: 0 18px 40px rgb(23 37 84 / 20%);
+        }
+
+        html.season-christmas .hero {
+            padding: 60px 48px 50px;
+            border: 2px solid rgb(253 230 138 / 35%);
+        }
+
+        .lights {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            justify-content: space-around;
+            padding: 0 12px;
+            list-style: none;
+            margin: 0;
+            pointer-events: none;
+        }
+
+        html.season-christmas .lights { display: flex; }
+
+        .lights::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 8px;
+            border-bottom: 2px solid rgb(15 23 42 / 45%);
+            border-radius: 50%;
+        }
+
+        .lights li {
+            position: relative;
+            width: 12px;
+            height: 18px;
+            margin-top: 6px;
+            border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
+            animation: twinkle 1.8s infinite alternate ease-in-out;
+        }
+
+        .lights li::before {
+            content: "";
+            position: absolute;
+            top: -4px;
+            left: 3px;
+            width: 6px;
+            height: 5px;
+            background: #1e293b;
+            border-radius: 2px;
+        }
+
+        .lights li:nth-child(4n + 1) { background: #ef4444; box-shadow: 0 0 12px #ef4444; animation-delay: 0s; }
+        .lights li:nth-child(4n + 2) { background: #facc15; box-shadow: 0 0 12px #facc15; animation-delay: 0.45s; }
+        .lights li:nth-child(4n + 3) { background: #4ade80; box-shadow: 0 0 12px #4ade80; animation-delay: 0.9s; }
+        .lights li:nth-child(4n + 4) { background: #60a5fa; box-shadow: 0 0 12px #60a5fa; animation-delay: 1.35s; }
+
+        @keyframes twinkle {
+            0% { opacity: 0.55; filter: brightness(0.85); }
+            100% { opacity: 1; filter: brightness(1.2); }
+        }
+
+        .eyebrow {
+            margin: 0 0 12px;
+            color: var(--hero-eyebrow);
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        h1 { max-width: 700px; margin: 0; font-size: clamp(2rem, 5vw, 3.3rem); line-height: 1.12; letter-spacing: -0.04em; }
+        .hero p:not(.eyebrow) { max-width: 650px; margin: 18px 0 26px; color: var(--hero-sub); font-size: 1.08rem; }
+
+        .button {
+            display: inline-block;
+            padding: 12px 20px;
+            border: 0;
+            border-radius: 10px;
+            background: var(--primary);
+            color: white;
+            font: inherit;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            text-align: center;
+            transition: background 200ms ease,
+                        transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+                        box-shadow 220ms ease;
+        }
+
+        .hero .button { background: white; color: var(--primary-dark); box-shadow: 0 4px 14px rgb(0 0 0 / 15%); }
+
+        .button:hover {
+            background: var(--primary-dark);
+            box-shadow: 0 6px 16px rgb(23 37 84 / 18%);
+            transform: translateY(-1px);
+        }
+
+        .button:active { transform: translateY(0) scale(0.985); }
+        .hero .button:hover { background: var(--hero-btn-hover); }
+        .button-accent { background: var(--accent-mid); }
+        .button-accent:hover { background: var(--accent); }
+
+        .card {
+            margin-top: 24px;
+            padding: 30px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            box-shadow: 0 8px 24px rgb(23 37 84 / 5%);
+            will-change: transform, box-shadow;
+            transition: transform 640ms cubic-bezier(0.16, 1, 0.3, 1),
+                        box-shadow 700ms cubic-bezier(0.16, 1, 0.3, 1),
+                        border-color 620ms ease;
+        }
+
+        .card.is-highlighted {
+            transform: translateY(-4px) scale(1.006);
+            border-color: var(--primary);
+            box-shadow: 0 20px 42px rgb(15 23 42 / 14%),
+                        0 0 0 3px color-mix(in srgb, var(--primary) 26%, transparent);
+        }
+
+        html[class*="season-"] .card { border-top: 5px solid var(--accent-mid); }
+        html[class*="season-"] .card.gold-accent { border-top-color: var(--gold); }
+        html[class*="season-"] .card.red-accent { border-top-color: var(--primary); }
+
+        h2 { margin: 0 0 8px; color: var(--ink); font-size: 1.45rem; letter-spacing: -0.02em; }
+        html[class*="season-"] h2 { color: var(--accent); }
+        .card-intro { margin: 0 0 20px; color: var(--muted); }
+
+        .deal-banner {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #111827, #92400e);
+            color: #fef3c7;
+            font-size: 0.94rem;
+            font-weight: 600;
+        }
+
+        html.season-blackfriday .deal-banner { display: flex; }
+
+        .deal-pill {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: #fbbf24;
+            color: #111827;
+            font-size: 0.76rem;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .plans-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .plans-header .card-intro { margin-bottom: 0; }
+
+        .billing-toggle {
+            display: inline-flex;
+            padding: 4px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: #f1f5f9;
+            gap: 4px;
+        }
+
+        .billing-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--muted);
+            font: inherit;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 150ms ease, color 150ms ease;
+        }
+
+        .billing-btn.active { background: var(--accent); color: white; box-shadow: 0 2px 8px rgb(23 37 84 / 15%); }
+        .packages-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+
+        .package {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 22px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: #f8fafc;
+        }
+
+        html[class*="season-"] .package { background: #fcfdfd; }
+
+        .badge {
+            display: inline-block;
+            margin-bottom: 10px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: var(--badge-bg);
+            color: var(--badge-ink);
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .discount-badge {
+            display: none;
+            margin-left: 6px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: #fbbf24;
+            color: #111827;
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        html.season-blackfriday .discount-badge { display: inline-block; }
+        .package h3 { margin: 0 0 8px; font-size: 1.12rem; color: var(--ink); }
+        .price-wrap { margin: 0 0 4px; display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; }
+        .price-original { display: none; color: var(--muted); font-size: 1.15rem; font-weight: 700; text-decoration: line-through; }
+        html.season-blackfriday .price-original { display: inline; }
+        .price { color: var(--primary); font-size: 2rem; font-weight: 800; line-height: 1.1; }
+        .price-period { color: var(--muted); font-size: 0.92rem; font-weight: 600; }
+        .billing-note { margin: 0 0 14px; color: var(--muted); font-size: 0.84rem; }
+        .package ul { margin: 0 0 20px; padding-left: 18px; color: var(--muted); font-size: 0.92rem; }
+        .package li + li { margin-top: 6px; }
+
+        .subscription-summary {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 14px 16px;
+            border: 1px solid var(--summary-border);
+            border-radius: 12px;
+            background: var(--summary-bg);
+        }
+
+        .summary-label { color: var(--accent); font-size: 0.95rem; font-weight: 700; }
+        .summary-price-wrap { display: inline-flex; align-items: baseline; gap: 8px; }
+        .summary-orig { display: none; color: var(--muted); font-size: 0.92rem; font-weight: 700; text-decoration: line-through; }
+        html.season-blackfriday .summary-orig { display: inline; }
+        .summary-price { color: var(--primary-dark); font-weight: 800; font-size: 1.05rem; }
+
+        .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+        .form-full { grid-column: 1 / -1; }
+        label { display: block; margin: 0 0 7px; font-size: 0.92rem; font-weight: 650; }
+
+        input, select, textarea {
+            width: 100%;
+            min-height: 48px;
+            padding: 11px 13px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: white;
+            color: var(--ink);
+            font: inherit;
+            transition: border-color 180ms ease, box-shadow 180ms ease;
+        }
+
+        textarea { min-height: 110px; resize: vertical; }
+        input:focus, select:focus, textarea:focus { border-color: var(--accent-mid); outline: 3px solid rgb(79 70 229 / 15%); }
+
+        .result {
+            margin: 18px 0 0;
+            padding: 14px 16px;
+            border: 1px solid #bbf7d0;
+            border-radius: 10px;
+            background: #f0fdf4;
+            color: var(--success);
+            font-weight: 600;
+            display: none;
+        }
+
+        .result.visible { display: block; }
+        .result a { color: var(--primary-dark); font-weight: 800; }
+        .site-footer { margin-top: 24px; text-align: center; color: var(--muted); font-size: 0.9rem; }
+        .site-footer a { color: var(--primary); font-weight: 700; }
+
+        @media (max-width: 780px) { .packages-grid, .form-grid { grid-template-columns: 1fr; } }
+
+        @media (max-width: 640px) {
+            body { padding: 20px 16px 32px; }
+            .hero, html.season-christmas .hero { padding: 46px 26px 38px; border-radius: 18px; }
+            .card { padding: 24px; }
+            .verify-card { padding: 22px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            @view-transition { navigation: none; }
+            .particles { display: none !important; }
+            ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles" aria-hidden="true"></div>
+
+    <div class="verify-overlay" id="verify-overlay" role="dialog" aria-modal="true" aria-labelledby="verify-heading">
+        <div class="verify-card" id="verify-card">
+            <div class="verify-header">
+                <span class="verify-shield" aria-hidden="true">🛡️</span>
+                <h2 class="verify-title" id="verify-heading">Verify you are human</h2>
+            </div>
+            <p class="verify-subtitle">
+                Complete this quick check to confirm you are not a bot and unlock Company Sponsorships.
+            </p>
+
+            <input type="text" id="verify-hp" class="hp-field" name="website_url"
+                   tabindex="-1" autocomplete="off" aria-hidden="true">
+
+            <div class="verify-box">
+                <button type="button" class="verify-check-btn" id="verify-check-btn">
+                    <span class="verify-checkbox" id="verify-checkbox" aria-hidden="true"></span>
+                    <span id="verify-check-label">I am not a bot</span>
+                </button>
+                <span class="verify-badge-label">Human Check</span>
+            </div>
+
+            <div class="verify-challenge" id="verify-challenge">
+                <div class="challenge-top">
+                    <p class="challenge-prompt" id="challenge-prompt">Tap the matching icon:</p>
+                    <button type="button" class="challenge-refresh" id="challenge-refresh">↻ New</button>
+                </div>
+                <div class="challenge-grid" id="challenge-grid"></div>
+            </div>
+
+            <p class="verify-status" id="verify-status" aria-live="polite"></p>
+        </div>
+    </div>
+
+    <main id="main-app">
+        <nav class="site-nav" aria-label="Main navigation">
+            <a class="brand" id="nav-brand" href="index.html">Freelance Calculator</a>
+            <div class="nav-links">
+                <span class="verified-pill" aria-label="Verified human">✓ Human Verified</span>
+                <a class="nav-link" href="index.html">← Calculator</a>
+                <a class="nav-link active" href="sponsors.html" aria-current="page">For Companies (Sponsor Us)</a>
+                <div class="account-controls" id="account-controls"></div>
+            </div>
+        </nav>
+
+        <div class="page-content">
+            <section class="hero" aria-labelledby="sponsors-hero-heading">
+                <ul class="lights" aria-hidden="true">
+                    <li></li><li></li><li></li><li></li>
+                    <li></li><li></li><li></li><li></li>
+                    <li></li><li></li><li></li><li></li>
+                    <li></li><li></li><li></li><li></li>
+                </ul>
+
+                <p class="eyebrow" id="hero-eyebrow">For Companies &amp; Brand Partners</p>
+                <h1 id="sponsors-hero-heading">Subscribe to Sponsor the Freelance Earning Calculator</h1>
+                <p id="hero-subtitle">
+                    Keep your brand in front of web designers, writers, coders, and freelancers every single month—with
+                    simple recurring sponsorship plans you can pause or cancel anytime.
+                </p>
+                <a class="button" id="hero-cta" href="#plans">View Subscription Plans</a>
+            </section>
+
+            <section class="card gold-accent" id="plans" aria-labelledby="packages-heading">
+                <div class="deal-banner" role="status">
+                    <span>🏷️ Black Friday &amp; Cyber Week Deal — Save <strong>40% OFF</strong> all sponsorship plans!</span>
+                    <span class="deal-pill">Limited Time · 40% OFF</span>
+                </div>
+
+                <div class="plans-header">
+                    <div>
+                        <h2 id="packages-heading">Sponsorship Subscription Plans</h2>
+                        <p class="card-intro">
+                            Pick a recurring ad-revenue placement. Switch anytime or cancel before your next renewal.
+                        </p>
+                    </div>
+
+                    <div class="billing-toggle" role="group" aria-label="Billing cycle">
+                        <button class="billing-btn active" id="btn-monthly" type="button"
+                                aria-pressed="true" onclick="setBillingCycle('monthly')">
+                            Monthly
+                        </button>
+                        <button class="billing-btn" id="btn-yearly" type="button"
+                                aria-pressed="false" onclick="setBillingCycle('yearly')">
+                            Yearly
+                        </button>
+                    </div>
+                </div>
+
+                <div class="packages-grid">
+                    <article class="package">
+                        <div>
+                            <div>
+                                <span class="badge">Starter Ad Plan</span>
+                                <span class="discount-badge">40% OFF</span>
+                            </div>
+                            <h3 id="title-banner">Banner Ad Plan</h3>
+                            <div class="price-wrap">
+                                <span class="price-original" id="orig-banner">$49</span>
+                                <span class="price" id="price-banner">$49</span>
+                                <span class="price-period" id="period-banner">/ mo</span>
+                            </div>
+                            <p class="billing-note" id="note-banner">Billed monthly · Cancel anytime</p>
+                            <ul>
+                                <li>Recurring 728×90 banner below the calculator</li>
+                                <li>Direct clickable link to your website</li>
+                                <li>Update ad copy &amp; link anytime</li>
+                            </ul>
+                        </div>
+                        <button class="button button-accent" id="cta-banner" type="button"
+                                onclick="selectPlan('banner')">
+                            Subscribe — $49/mo
+                        </button>
+                    </article>
+
+                    <article class="package">
+                        <div>
+                            <div>
+                                <span class="badge">Partner Spotlight</span>
+                                <span class="discount-badge">40% OFF</span>
+                            </div>
+                            <h3 id="title-spotlight">Tool Spotlight Plan</h3>
+                            <div class="price-wrap">
+                                <span class="price-original" id="orig-spotlight">$99</span>
+                                <span class="price" id="price-spotlight">$99</span>
+                                <span class="price-period" id="period-spotlight">/ mo</span>
+                            </div>
+                            <p class="billing-note" id="note-spotlight">Billed monthly · Cancel anytime</p>
+                            <ul>
+                                <li>Featured partner card + banner rotation</li>
+                                <li>Ideal for invoicing, SaaS &amp; AI tools</li>
+                                <li id="spotlight-perk">Priority seasonal placement</li>
+                            </ul>
+                        </div>
+                        <button class="button button-accent" id="cta-spotlight" type="button"
+                                onclick="selectPlan('spotlight')">
+                            Subscribe — $99/mo
+                        </button>
+                    </article>
+
+                    <article class="package">
+                        <div>
+                            <div>
+                                <span class="badge">Exclusive Partner</span>
+                                <span class="discount-badge">40% OFF</span>
+                            </div>
+                            <h3 id="title-title">Title Sponsor Plan</h3>
+                            <div class="price-wrap">
+                                <span class="price-original" id="orig-title">$199</span>
+                                <span class="price" id="price-title">$199</span>
+                                <span class="price-period" id="period-title">/ mo</span>
+                            </div>
+                            <p class="billing-note" id="note-title">Billed monthly · Cancel anytime</p>
+                            <ul>
+                                <li>"Sponsored by [Your Company]" top placement</li>
+                                <li>Dedicated ad banner across the calculator</li>
+                                <li>Locked-in rate while subscribed</li>
+                            </ul>
+                        </div>
+                        <button class="button button-accent" id="cta-title" type="button"
+                                onclick="selectPlan('title')">
+                            Subscribe — $199/mo
+                        </button>
+                    </article>
+                </div>
+            </section>
+
+            <section class="card red-accent" id="sponsor-form" aria-labelledby="inquiry-heading">
+                <h2 id="inquiry-heading">Start Your Company Subscription</h2>
+                <p class="card-intro">
+                    Confirm your plan below to activate your recurring sponsorship invoice via
+                    <strong>kigenethan706@gmail.com</strong>.
+                </p>
+
+                <div class="subscription-summary" aria-live="polite">
+                    <span class="summary-label" id="summary-plan">Selected: Banner Ad Plan (Monthly Subscription)</span>
+                    <span class="summary-price-wrap">
+                        <span class="summary-orig" id="summary-orig"></span>
+                        <span class="summary-price" id="summary-price">$49 / month</span>
+                    </span>
+                </div>
+
+                <form onsubmit="startSubscription(event)">
+                    <div class="form-grid">
+                        <div>
+                            <label for="package-select">Subscription Plan</label>
+                            <select id="package-select" name="package" onchange="onPackageOrBillingChange()">
+                                <option value="banner" selected>Banner Ad Plan</option>
+                                <option value="spotlight">Tool Spotlight Plan</option>
+                                <option value="title">Title Sponsor Plan</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="billing-select">Billing Cycle</label>
+                            <select id="billing-select" name="billing" onchange="onBillingSelectChange()">
+                                <option value="monthly" selected>Monthly (Cancel anytime)</option>
+                                <option value="yearly">Yearly (Full-year placement)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="company">Company Name</label>
+                            <input type="text" id="company" name="company"
+                                   placeholder="e.g. Acme Freelance Tools" required>
+                        </div>
+
+                        <div>
+                            <label for="email">Billing / Work Email</label>
+                            <input type="email" id="email" name="email"
+                                   placeholder="e.g. billing@acme.com" required>
+                        </div>
+
+                        <div class="form-full">
+                            <label for="website">Destination URL for Your Ad</label>
+                            <input type="url" id="website" name="website"
+                                   placeholder="https://yourcompany.com" required>
+                        </div>
+
+                        <div class="form-full">
+                            <label for="notes">Ad Copy / Campaign Notes</label>
+                            <textarea id="notes" name="notes"
+                                      placeholder="Share the short headline or offer you want displayed to freelancers..."></textarea>
+                        </div>
+                    </div>
+
+                    <button class="button" type="submit" id="submit-btn" style="margin-top: 16px;">
+                        Subscribe Now ($49/mo)
+                    </button>
+                </form>
+
+                <div class="result" id="inquiry-status" aria-live="polite"></div>
+            </section>
+
+            <footer class="site-footer">
+                Looking for the calculator? <a href="index.html">← Return to the Freelance Earning Calculator</a>
+            </footer>
+        </div>
+    </main>
+
+    <script src="firebase-config.js"></script>
+    <script src="account-sync.js"></script>
+
+    <script>
+        const SEASONS = {
+            default: {
+                icon: "",
+                brand: "Freelance Calculator",
+                eyebrow: "For Companies & Brand Partners",
+                heroSubtitle: "Keep your brand in front of web designers, writers, coders, and freelancers every single month—with simple recurring sponsorship plans you can pause or cancel anytime.",
+                heroCta: "View Subscription Plans",
+                plansHeading: "Sponsorship Subscription Plans",
+                inquiryHeading: "Start Your Company Subscription",
+                spotlightPerk: "Priority seasonal placement",
+                particles: []
+            },
+            newyear: {
+                icon: "🎆",
+                brand: "🎆 Freelance Calculator",
+                eyebrow: "🎆 New Year Sponsorship Subscriptions ✨",
+                heroSubtitle: "Keep your brand in front of web designers, writers, coders, and freelancers every single month—with simple recurring sponsorship plans you can pause or cancel anytime.",
+                heroCta: "✨ View New Year Plans",
+                plansHeading: "✨ New Year Sponsorship Plans",
+                inquiryHeading: "🥂 Start Your New Year Subscription",
+                spotlightPerk: "Priority New Year campaign placement",
+                particles: ["✨", "🎆", "🥂"]
+            },
+            valentine: {
+                icon: "💖",
+                brand: "💖 Freelance Calculator",
+                eyebrow: "💘 Valentine's Season Partnerships 💖",
+                heroSubtitle: "Keep your brand in front of web designers, writers, coders, and freelancers every single month—with simple recurring sponsorship plans you can pause or cancel anytime.",
+                heroCta: "💝 View Subscription Plans",
+                plansHeading: "💖 Valentine's Sponsorship Plans",
+                inquiryHeading: "💌 Start Your Company Subscription",
+                spotlightPerk: "Priority Valentine's seasonal placement",
+                particles: ["💖", "❤️", "✨"]
+            },
+            spring: {
+                icon: "🌸",
+                brand: "🌸 Freelance Calculator",
+                eyebrow: "🌸 Spring Season Sponsorships 🌷",
+                heroSubtitle: "Keep your brand in front of web designers, writers, coders, and freelancers every single month—with simple recurring sponsorship plans you can pause or cancel anytime.",
+                heroCta: "🌷 View Spring Plans",
+                plansHeading: "🌷 Spring Sponsorship Plans",
+                inquiryHeading: "🌱 Start Your Company Subscription",
+                spotlightPerk: "Priority Spring seasonal placement",
+                particles: ["🌸", "🌷", "✨"]
+            },
+            summer: {
+                icon: "☀️",
+                brand: "☀️ Freelance Calculator",
+                eyebrow: "☀️ Summer Season Sponsorships 🌊",
+                heroSubtitle: "Keep your brand in front of web designers, writers, coders, and freelancers every single month—with simple recurring sponsorship plans you can pause or cancel anytime.",
+                heroCta: "🌊 View Summer Plans",
+                plansHeading: "☀️ Summer Sponsorship Plans",
+                inquiryHeading: "🌴 Start Your Company Subscription",
+                spotlightPerk: "Priority Summer seasonal placement",
+                particles: ["☀️", "✨", "🌊"]
+            },
+            halloween: {
+                icon: "🎃",
+                brand: "🎃 Freelance Calculator",
+                eyebrow: "🎃 Halloween Season Sponsorships 🦇",
+                heroSubtitle: "Keep your brand in front of web designers, writers, coders, and freelancers every single month—with simple recurring sponsorship plans you can pause or cancel anytime.",
+                heroCta: "🦇 View Spooky Plans",
+                plansHeading: "🎃 Halloween Sponsorship Plans",
+                inquiryHeading: "🕸️ Start Your Company Subscription",
+                spotlightPerk: "Priority October seasonal placement",
+                particles: ["🎃", "🦇", "✨"]
+            },
+            thanksgiving: {
+                icon: "🦃",
+                brand: "🦃 Freelance Calculator",
+                eyebrow: "🦃 Thanksgiving Season Sponsorships 🍂",
+                heroSubtitle: "Keep your brand in front of web designers, writers, coders, and freelancers every single month—with simple recurring sponsorship plans you can pause or cancel anytime.",
+                heroCta: "🍂 View Thanksgiving Plans",
+                plansHeading: "🍁 Thanksgiving Sponsorship Plans",
+                inquiryHeading: "🥧 Start Your Company Subscription",
+                spotlightPerk: "Priority Thanksgiving seasonal placement",
+                particles: ["🍂", "🍁", "✨"]
+            },
+            blackfriday: {
+                icon: "🏷️",
+                brand: "🏷️ Freelance Calculator",
+                eyebrow: "🏷️ Black Friday & Cyber Week · 40% OFF ⚡",
+                heroSubtitle: "Black Friday Sale: Save 40% on all monthly and yearly sponsorship plans to promote your brand to web designers, writers, coders, and freelancers.",
+                heroCta: "⚡ Claim 40% OFF Plans",
+                plansHeading: "⚡ Black Friday Sponsorship Deals (40% OFF)",
+                inquiryHeading: "💳 Lock In Your 40% OFF Subscription",
+                spotlightPerk: "Priority Black Friday & Cyber Week placement",
+                particles: ["🏷️", "⚡", "✨"]
+            },
+            christmas: {
+                icon: "🎄",
+                brand: "🎄 Freelance Calculator",
+                eyebrow: "🤝 Company Sponsorship Subscriptions 🎄",
+                heroSubtitle: "Keep your brand in front of web designers, writers, coders, and freelancers every single month—with simple recurring sponsorship plans you can pause or cancel anytime.",
+                heroCta: "🎁 View Subscription Plans",
+                plansHeading: "✨ Sponsorship Subscription Plans",
+                inquiryHeading: "💳 Start Your Company Subscription",
+                spotlightPerk: "Priority holiday seasonal placement",
+                particles: ["❄", "❅", "❆", "•"]
+            }
+        };
+
+        const activeSeason = window.__ACTIVE_SEASON__ || "default";
+        const seasonConfig = SEASONS[activeSeason] || SEASONS.default;
+        const BLACK_FRIDAY_DISCOUNT = activeSeason === "blackfriday" ? 0.4 : 0;
+
+        document.getElementById("nav-brand").textContent = seasonConfig.brand;
+        document.getElementById("hero-eyebrow").textContent = seasonConfig.eyebrow;
+        document.getElementById("hero-subtitle").textContent = seasonConfig.heroSubtitle;
+        document.getElementById("hero-cta").textContent = seasonConfig.heroCta;
+        document.getElementById("packages-heading").textContent = seasonConfig.plansHeading;
+        document.getElementById("inquiry-heading").textContent = seasonConfig.inquiryHeading;
+        document.getElementById("spotlight-perk").textContent = seasonConfig.spotlightPerk;
+
+        if (activeSeason !== "default") {
+            document.getElementById("title-banner").textContent = "📢 Banner Ad Plan";
+            document.getElementById("title-spotlight").textContent = "🚀 Tool Spotlight Plan";
+            document.getElementById("title-title").textContent = `${seasonConfig.icon} Title Sponsor Plan`;
+        }
+
+        const params = new URLSearchParams(window.location.search);
+        const seasonQuery = params.get("season")
+            ? `?season=${encodeURIComponent(params.get("season"))}`
+            : params.get("christmas") === "1"
+                ? "?christmas=1"
+                : "";
+
+        if (seasonQuery) {
+            document.querySelectorAll("a[href='index.html']").forEach((link) => {
+                link.href = `index.html${seasonQuery}`;
+            });
+        }
+
+        if (seasonConfig.particles.length > 0) {
+            const container = document.getElementById("particles");
+            container.classList.add("active");
+            const count = activeSeason === "christmas" ? 28 : 18;
+
+            for (let i = 0; i < count; i++) {
+                const item = document.createElement("span");
+                item.className = "particle";
+                item.textContent = seasonConfig.particles[i % seasonConfig.particles.length];
+                item.style.left = `${Math.random() * 100}%`;
+                item.style.fontSize = `${0.75 + Math.random() * 0.85}rem`;
+                item.style.opacity = `${0.4 + Math.random() * 0.5}`;
+                item.style.animationDuration = `${7 + Math.random() * 9}s`;
+                item.style.animationDelay = `${-Math.random() * 15}s`;
+                container.appendChild(item);
+            }
+        }
+
+        (function setupHumanVerification() {
+            const mainApp = document.getElementById("main-app");
+            const overlay = document.getElementById("verify-overlay");
+            const card = document.getElementById("verify-card");
+            const checkBtn = document.getElementById("verify-check-btn");
+            const checkbox = document.getElementById("verify-checkbox");
+            const checkLabel = document.getElementById("verify-check-label");
+            const challengeBox = document.getElementById("verify-challenge");
+            const challengePrompt = document.getElementById("challenge-prompt");
+            const challengeGrid = document.getElementById("challenge-grid");
+            const refreshBtn = document.getElementById("challenge-refresh");
+            const statusEl = document.getElementById("verify-status");
+            const honeypot = document.getElementById("verify-hp");
+
+            if (!mainApp || !overlay) return;
+
+            if (window.__IS_VERIFIED__) {
+                mainApp.removeAttribute("inert");
+                return;
+            }
+
+            mainApp.setAttribute("inert", "");
+
+            const VERIFY_ITEMS = [
+                { id: "briefcase", icon: "💼", label: "Briefcase" },
+                { id: "laptop", icon: "💻", label: "Laptop" },
+                { id: "calculator", icon: "🧮", label: "Calculator" },
+                { id: "notepad", icon: "📝", label: "Notepad" },
+                { id: "coffee", icon: "☕", label: "Coffee" },
+                { id: "rocket", icon: "🚀", label: "Rocket" }
+            ];
+
+            const gateShownAt = performance.now();
+            let challengeOpenedAt = 0;
+            let expectedId = "";
+            let isLocked = false;
+
+            function shuffle(list) {
+                const arr = list.slice();
+                for (let i = arr.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [arr[i], arr[j]] = [arr[j], arr[i]];
+                }
+                return arr;
+            }
+
+            function renderChallenge() {
+                const picked = shuffle(VERIFY_ITEMS).slice(0, 4);
+                const target = picked[Math.floor(Math.random() * picked.length)];
+                expectedId = target.id;
+                challengeOpenedAt = performance.now();
+
+                challengePrompt.textContent = "";
+                challengePrompt.append("Tap the ");
+                const strong = document.createElement("strong");
+                strong.textContent = target.label;
+                challengePrompt.append(strong, " icon to continue:");
+
+                challengeGrid.textContent = "";
+                picked.forEach((item) => {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "challenge-option";
+                    btn.textContent = item.icon;
+                    btn.setAttribute("aria-label", item.label);
+                    btn.addEventListener("click", (e) => handleChallengeClick(e, item.id));
+                    challengeGrid.appendChild(btn);
+                });
+            }
+
+            function triggerError(message) {
+                statusEl.textContent = message;
+                statusEl.className = "verify-status error";
+                card.classList.remove("shake");
+                void card.offsetWidth;
+                card.classList.add("shake");
+            }
+
+            function completeVerification() {
+                isLocked = true;
+                checkBtn.classList.remove("is-pending");
+                checkBtn.classList.add("is-passed");
+                checkbox.textContent = "✓";
+                checkLabel.textContent = "Verified — You're human!";
+                challengeBox.classList.remove("active");
+                statusEl.textContent = "Verification complete. Unlocking sponsorships...";
+                statusEl.className = "verify-status success";
+
+                try {
+                    sessionStorage.setItem("freelance_calc_verified", "1");
+                } catch {
+                    // Ignore storage restrictions
+                }
+
+                window.setTimeout(() => {
+                    document.documentElement.classList.add("is-verified");
+                    mainApp.removeAttribute("inert");
+                }, 420);
+            }
+
+            function handleChallengeClick(event, selectedId) {
+                if (isLocked) return;
+
+                if (!event.isTrusted || honeypot.value !== "") {
+                    triggerError("Automated activity detected. Please try manually.");
+                    renderChallenge();
+                    return;
+                }
+
+                if (performance.now() - challengeOpenedAt < 180) {
+                    triggerError("Too fast — please select the matching icon.");
+                    renderChallenge();
+                    return;
+                }
+
+                if (selectedId === expectedId) {
+                    completeVerification();
+                } else {
+                    triggerError("Not quite right — try this new challenge.");
+                    renderChallenge();
+                }
+            }
+
+            checkBtn.addEventListener("click", (event) => {
+                if (isLocked || challengeBox.classList.contains("active")) return;
+
+                if (!event.isTrusted || honeypot.value !== "") {
+                    triggerError("Suspicious activity detected. Please click manually.");
+                    return;
+                }
+
+                if (performance.now() - gateShownAt < 150) {
+                    triggerError("Please wait a moment and try again.");
+                    return;
+                }
+
+                checkBtn.classList.add("is-pending");
+                checkLabel.textContent = "Checking...";
+                statusEl.textContent = "";
+                statusEl.className = "verify-status";
+
+                window.setTimeout(() => {
+                    checkBtn.classList.remove("is-pending");
+                    checkLabel.textContent = "Almost done — quick check below";
+                    renderChallenge();
+                    challengeBox.classList.add("active");
+                }, 320);
+            });
+
+            refreshBtn.addEventListener("click", () => {
+                if (isLocked) return;
+                statusEl.textContent = "";
+                statusEl.className = "verify-status";
+                renderChallenge();
+            });
+        })();
+
+        const PLANS = {
+            banner: { name: "Banner Ad Plan", monthly: 49, yearlyTotal: 699 },
+            spotlight: { name: "Tool Spotlight Plan", monthly: 99, yearlyTotal: 1399 },
+            title: { name: "Title Sponsor Plan", monthly: 199, yearlyTotal: 2799 }
+        };
+
+        let currentCycle = "monthly";
+        let isHydratingDraft = false;
+
+        function formatMoney(amount) {
+            return `$${amount.toLocaleString("en-US")}`;
+        }
+
+        function getPlanPricing(plan, cycle) {
+            const base = cycle === "monthly" ? plan.monthly : plan.yearlyTotal;
+            const hasDiscount = BLACK_FRIDAY_DISCOUNT > 0;
+            const finalPrice = hasDiscount
+                ? Math.round(base * (1 - BLACK_FRIDAY_DISCOUNT))
+                : base;
+
+            return { base, finalPrice, hasDiscount };
+        }
+
+        function saveSponsorDraftFields() {
+            if (isHydratingDraft || !window.AccountSync) return;
+            window.AccountSync.saveSponsorDraft({
+                package: document.getElementById("package-select").value,
+                billing: document.getElementById("billing-select").value,
+                company: document.getElementById("company").value,
+                email: document.getElementById("email").value,
+                website: document.getElementById("website").value,
+                notes: document.getElementById("notes").value
+            });
+        }
+
+        function setBillingCycle(cycle) {
+            currentCycle = cycle;
+
+            const monthlyBtn = document.getElementById("btn-monthly");
+            const yearlyBtn = document.getElementById("btn-yearly");
+            monthlyBtn.classList.toggle("active", cycle === "monthly");
+            yearlyBtn.classList.toggle("active", cycle === "yearly");
+            monthlyBtn.setAttribute("aria-pressed", String(cycle === "monthly"));
+            yearlyBtn.setAttribute("aria-pressed", String(cycle === "yearly"));
+
+            document.getElementById("billing-select").value = cycle;
+
+            Object.keys(PLANS).forEach((key) => {
+                const plan = PLANS[key];
+                const { base, finalPrice, hasDiscount } = getPlanPricing(plan, cycle);
+
+                const origEl = document.getElementById(`orig-${key}`);
+                const priceEl = document.getElementById(`price-${key}`);
+                const periodEl = document.getElementById(`period-${key}`);
+                const noteEl = document.getElementById(`note-${key}`);
+                const ctaEl = document.getElementById(`cta-${key}`);
+
+                origEl.textContent = formatMoney(base);
+                priceEl.textContent = formatMoney(finalPrice);
+
+                if (cycle === "monthly") {
+                    periodEl.textContent = "/ mo";
+                    noteEl.textContent = hasDiscount
+                        ? "Black Friday 40% OFF · Cancel anytime"
+                        : "Billed monthly · Cancel anytime";
+                    ctaEl.textContent = `Subscribe — ${formatMoney(finalPrice)}/mo`;
+                } else {
+                    periodEl.textContent = "/ yr";
+                    noteEl.textContent = hasDiscount
+                        ? "Black Friday 40% OFF · Full-year placement"
+                        : "Billed annually · Full-year placement";
+                    ctaEl.textContent = `Subscribe — ${formatMoney(finalPrice)}/yr`;
+                }
+            });
+
+            updateSummary();
+            saveSponsorDraftFields();
+        }
+
+        function onBillingSelectChange() {
+            const selectedCycle = document.getElementById("billing-select").value;
+            setBillingCycle(selectedCycle);
+        }
+
+        function onPackageOrBillingChange() {
+            updateSummary();
+            saveSponsorDraftFields();
+        }
+
+        let activeScrollFrame = null;
+        let highlightTimer = null;
+
+        function smoothScrollToElement(target, onHighlight) {
+            if (!target) return;
+
+            if (window.__REDUCED_MOTION__) {
+                target.scrollIntoView({ behavior: "auto", block: "start" });
+                if (onHighlight) onHighlight();
+                return;
+            }
+
+            if (activeScrollFrame) {
+                cancelAnimationFrame(activeScrollFrame);
+                activeScrollFrame = null;
+            }
+
+            const startY = window.scrollY || window.pageYOffset;
+            const targetTop = target.getBoundingClientRect().top + startY - 20;
+            const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+            const endY = Math.min(Math.max(0, targetTop), maxScroll);
+            const distance = endY - startY;
+
+            if (Math.abs(distance) < 4) {
+                if (onHighlight) onHighlight();
+                return;
+            }
+
+            const duration = Math.min(920, Math.max(680, Math.abs(distance) * 1.15));
+            const startTime = performance.now();
+            let triggered = false;
+
+            document.documentElement.style.scrollBehavior = "auto";
+
+            function easeInOutQuint(t) {
+                return t < 0.5
+                    ? 16 * t * t * t * t * t
+                    : 1 - Math.pow(-2 * t + 2, 5) / 2;
+            }
+
+            function step(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(1, elapsed / duration);
+                const eased = easeInOutQuint(progress);
+
+                window.scrollTo({
+                    top: startY + distance * eased,
+                    behavior: "instant"
+                });
+
+                if (!triggered && progress >= 0.72) {
+                    triggered = true;
+                    if (onHighlight) onHighlight();
+                }
+
+                if (progress < 1) {
+                    activeScrollFrame = requestAnimationFrame(step);
+                } else {
+                    activeScrollFrame = null;
+                    document.documentElement.style.scrollBehavior = "";
+                }
+            }
+
+            activeScrollFrame = requestAnimationFrame(step);
+        }
+
+        function cancelSmoothScroll() {
+            if (activeScrollFrame) {
+                cancelAnimationFrame(activeScrollFrame);
+                activeScrollFrame = null;
+                document.documentElement.style.scrollBehavior = "";
+            }
+        }
+
+        window.addEventListener("wheel", cancelSmoothScroll, { passive: true });
+        window.addEventListener("touchstart", cancelSmoothScroll, { passive: true });
+
+        function highlightCard(cardEl) {
+            if (!cardEl) return;
+            cardEl.classList.add("is-highlighted");
+            window.clearTimeout(highlightTimer);
+            highlightTimer = window.setTimeout(() => {
+                cardEl.classList.remove("is-highlighted");
+            }, 900);
+        }
+
+        const heroCta = document.getElementById("hero-cta");
+        const plansSection = document.getElementById("plans");
+        if (heroCta && plansSection) {
+            heroCta.addEventListener("click", (event) => {
+                event.preventDefault();
+                smoothScrollToElement(plansSection, () => highlightCard(plansSection));
+            });
+        }
+
+        function selectPlan(planKey) {
+            document.getElementById("package-select").value = planKey;
+            updateSummary();
+            saveSponsorDraftFields();
+            const formSection = document.getElementById("sponsor-form");
+            smoothScrollToElement(formSection, () => {
+                highlightCard(formSection);
+                document.getElementById("company").focus({ preventScroll: true });
+            });
+        }
+
+        function updateSummary() {
+            const planKey = document.getElementById("package-select").value;
+            const cycle = document.getElementById("billing-select").value;
+            const plan = PLANS[planKey];
+            const { base, finalPrice, hasDiscount } = getPlanPricing(plan, cycle);
+
+            const summaryPlan = document.getElementById("summary-plan");
+            const summaryOrig = document.getElementById("summary-orig");
+            const summaryPrice = document.getElementById("summary-price");
+            const submitBtn = document.getElementById("submit-btn");
+            const prefix = seasonConfig.icon ? `${seasonConfig.icon} ` : "";
+            const discountTag = hasDiscount ? " — Black Friday 40% OFF" : "";
+
+            summaryOrig.textContent = hasDiscount ? formatMoney(base) : "";
+
+            if (cycle === "monthly") {
+                summaryPlan.textContent = `Selected: ${plan.name} (Monthly Subscription${discountTag})`;
+                summaryPrice.textContent = `${formatMoney(finalPrice)} / month`;
+                submitBtn.textContent = hasDiscount
+                    ? `${prefix}Subscribe Now (${formatMoney(finalPrice)}/mo · 40% OFF)`
+                    : `${prefix}Subscribe Now (${formatMoney(finalPrice)}/mo)`;
+            } else {
+                summaryPlan.textContent = `Selected: ${plan.name} (Yearly Subscription${discountTag})`;
+                summaryPrice.textContent = `${formatMoney(finalPrice)} / year`;
+                submitBtn.textContent = hasDiscount
+                    ? `${prefix}Subscribe Now (${formatMoney(finalPrice)}/yr · 40% OFF)`
+                    : `${prefix}Subscribe Now (${formatMoney(finalPrice)}/yr)`;
+            }
+        }
+
+        function startSubscription(event) {
+            event.preventDefault();
+
+            const planKey = document.getElementById("package-select").value;
+            const cycle = document.getElementById("billing-select").value;
+            const plan = PLANS[planKey];
+            const { base, finalPrice, hasDiscount } = getPlanPricing(plan, cycle);
+
+            const company = document.getElementById("company").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const website = document.getElementById("website").value.trim();
+            const notes = document.getElementById("notes").value.trim() || "No extra notes provided.";
+
+            let rateText;
+            if (cycle === "monthly") {
+                rateText = hasDiscount
+                    ? `${formatMoney(finalPrice)}/month (Black Friday 40% OFF — regular ${formatMoney(base)}/mo)`
+                    : `${formatMoney(finalPrice)}/month (Monthly Subscription)`;
+            } else {
+                rateText = hasDiscount
+                    ? `${formatMoney(finalPrice)}/year (Black Friday 40% OFF — regular ${formatMoney(base)}/yr)`
+                    : `${formatMoney(finalPrice)}/year (Yearly Subscription)`;
+            }
+
+            const subject = encodeURIComponent(
+                `New Sponsorship Subscription: ${company} — ${plan.name} (${cycle}${hasDiscount ? " · Black Friday 40% OFF" : ""})`
+            );
+            const body = encodeURIComponent(
+                `Company Name: ${company}\n` +
+                `Billing Email: ${email}\n` +
+                `Ad Destination URL: ${website}\n` +
+                `Selected Plan: ${plan.name}\n` +
+                `Subscription Rate: ${rateText}\n\n` +
+                `Ad Copy / Campaign Notes:\n${notes}`
+            );
+
+            const mailtoUrl = `mailto:kigenethan706@gmail.com?subject=${subject}&body=${body}`;
+            const status = document.getElementById("inquiry-status");
+
+            status.textContent = "";
+            status.append(
+                `Subscription request prepared for ${company} (${plan.name} — ${rateText}). If your email app didn't open automatically, `
+            );
+
+            const fallbackLink = document.createElement("a");
+            fallbackLink.href = mailtoUrl;
+            fallbackLink.textContent = "click here to complete your request";
+            status.appendChild(fallbackLink);
+            status.append(".");
+            status.classList.add("visible");
+
+            window.location.href = mailtoUrl;
+        }
+
+        function hydrateSponsorDraft(progress, user) {
+            isHydratingDraft = true;
+            const draft = progress.sponsorDraft || {};
+            if (draft.package && PLANS[draft.package]) {
+                document.getElementById("package-select").value = draft.package;
+            }
+            setBillingCycle(draft.billing === "yearly" ? "yearly" : "monthly");
+
+            if (draft.company) document.getElementById("company").value = draft.company;
+            if (draft.email) {
+                document.getElementById("email").value = draft.email;
+            } else if (user && user.email && !document.getElementById("email").value) {
+                document.getElementById("email").value = user.email;
+            }
+            if (draft.website) document.getElementById("website").value = draft.website;
+            if (draft.notes) document.getElementById("notes").value = draft.notes;
+            isHydratingDraft = false;
+        }
+
+        if (window.AccountSync) {
+            hydrateSponsorDraft(window.AccountSync.getState(), window.AccountSync.getUser());
+            window.AccountSync.subscribe((progress, user) => {
+                hydrateSponsorDraft(progress, user);
+            });
+
+            ["company", "email", "website", "notes"].forEach((id) => {
+                document.getElementById(id).addEventListener("input", saveSponsorDraftFields);
+            });
+        } else {
+            setBillingCycle("monthly");
+        }
+
+        let flipAudioCtx = null;
+
+        function playPageFlipSound() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+
+                if (!flipAudioCtx) {
+                    flipAudioCtx = new AudioCtx();
+                }
+                if (flipAudioCtx.state === "suspended") {
+                    flipAudioCtx.resume();
+                }
+
+                const ctx = flipAudioCtx;
+                const now = ctx.currentTime;
+                const duration = 0.34;
+                const sampleCount = Math.floor(ctx.sampleRate * duration);
+                const noiseBuffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
+                const data = noiseBuffer.getChannelData(0);
+
+                let b0 = 0, b1 = 0, b2 = 0;
+                for (let i = 0; i < sampleCount; i++) {
+                    const white = Math.random() * 2 - 1;
+                    b0 = 0.99765 * b0 + white * 0.099046;
+                    b1 = 0.96300 * b1 + white * 0.2965164;
+                    b2 = 0.57000 * b2 + white * 1.0526913;
+                    data[i] = (b0 + b1 + b2 + white * 0.1848) * 0.14;
+                }
+
+                const liftSrc = ctx.createBufferSource();
+                liftSrc.buffer = noiseBuffer;
+                const liftFilter = ctx.createBiquadFilter();
+                liftFilter.type = "bandpass";
+                liftFilter.frequency.setValueAtTime(2600, now);
+                liftFilter.Q.setValueAtTime(2.0, now);
+                const liftGain = ctx.createGain();
+                liftGain.gain.setValueAtTime(0.001, now);
+                liftGain.gain.linearRampToValueAtTime(0.22, now + 0.012);
+                liftGain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+                liftSrc.connect(liftFilter).connect(liftGain).connect(ctx.destination);
+                liftSrc.start(now);
+                liftSrc.stop(now + 0.08);
+
+                const swishSrc = ctx.createBufferSource();
+                swishSrc.buffer = noiseBuffer;
+                const swishFilter = ctx.createBiquadFilter();
+                swishFilter.type = "bandpass";
+                swishFilter.frequency.setValueAtTime(850, now + 0.02);
+                swishFilter.frequency.exponentialRampToValueAtTime(2900, now + 0.12);
+                swishFilter.frequency.exponentialRampToValueAtTime(1050, now + 0.25);
+                swishFilter.Q.setValueAtTime(0.9, now);
+                const swishGain = ctx.createGain();
+                swishGain.gain.setValueAtTime(0.001, now + 0.015);
+                swishGain.gain.linearRampToValueAtTime(0.32, now + 0.10);
+                swishGain.gain.exponentialRampToValueAtTime(0.001, now + 0.27);
+                swishSrc.connect(swishFilter).connect(swishGain).connect(ctx.destination);
+                swishSrc.start(now + 0.015);
+                swishSrc.stop(now + 0.28);
+
+                const settleSrc = ctx.createBufferSource();
+                settleSrc.buffer = noiseBuffer;
+                const settleFilter = ctx.createBiquadFilter();
+                settleFilter.type = "lowpass";
+                settleFilter.frequency.setValueAtTime(480, now + 0.18);
+                const settleGain = ctx.createGain();
+                settleGain.gain.setValueAtTime(0.001, now + 0.18);
+                settleGain.gain.linearRampToValueAtTime(0.14, now + 0.22);
+                settleGain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+                settleSrc.connect(settleFilter).connect(settleGain).connect(ctx.destination);
+                settleSrc.start(now + 0.18);
+                settleSrc.stop(now + 0.33);
+            } catch {
+                // Ignore if Web Audio API is unavailable
+            }
+        }
+
+        (function setupPageTransitions() {
+            const pageContent = document.querySelector(".page-content");
+            if (!pageContent) return;
+
+            pageContent.addEventListener("animationend", () => {
+                document.documentElement.classList.remove("vt-fallback-enter");
+            });
+
+            window.addEventListener("pageshow", () => {
+                document.documentElement.classList.remove("vt-fallback-enter");
+                pageContent.classList.remove("is-leaving", "is-lifting");
+            });
+
+            let isNavigating = false;
+
+            document.addEventListener("click", (event) => {
+                if (
+                    isNavigating ||
+                    event.defaultPrevented ||
+                    event.button !== 0 ||
+                    event.metaKey ||
+                    event.ctrlKey ||
+                    event.shiftKey ||
+                    event.altKey
+                ) {
+                    return;
+                }
+
+                const link = event.target.closest("a[href]");
+                if (!link) return;
+                if (link.target && link.target !== "_self") return;
+                if (link.hasAttribute("download")) return;
+
+                const rawHref = link.getAttribute("href") || "";
+                if (!rawHref || rawHref.startsWith("#")) return;
+
+                let targetUrl;
+                try {
+                    targetUrl = new URL(link.href, window.location.href);
+                } catch {
+                    return;
+                }
+
+                const sameOriginOrFile =
+                    window.location.protocol === "file:"
+                        ? targetUrl.protocol === "file:"
+                        : targetUrl.origin === window.location.origin;
+
+                const isHtmlNav =
+                    sameOriginOrFile &&
+                    targetUrl.pathname.toLowerCase().endsWith(".html") &&
+                    targetUrl.href !== window.location.href;
+
+                if (!isHtmlNav) return;
+
+                playPageFlipSound();
+
+                if (window.__REDUCED_MOTION__) return;
+
+                event.preventDefault();
+                isNavigating = true;
+
+                document.documentElement.classList.remove("vt-fallback-enter");
+                void pageContent.offsetWidth;
+
+                if (window.__USE_FALLBACK_TRANSITION__) {
+                    pageContent.classList.add("is-leaving");
+                    window.setTimeout(() => {
+                        window.location.href = targetUrl.href;
+                    }, 435);
+                } else {
+                    pageContent.classList.add("is-lifting");
+                    window.setTimeout(() => {
+                        window.location.href = targetUrl.href;
+                    }, 220);
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
